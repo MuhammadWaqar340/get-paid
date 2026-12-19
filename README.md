@@ -17,8 +17,18 @@ npm run lint
 
 The app uses native modules that Expo Go may not include in the same version (SQLite, notifications,
 contacts, date picker), so use a development build: `npx expo run:android` with Android Studio
-installed, or an EAS development build. Both are free for local use; EAS cloud builds need an Expo
-account.
+installed, or an EAS development build.
+
+EAS build profiles (`eas.json`; the project is linked through `extra.eas.projectId` in `app.json`):
+
+| Profile | Command | Output |
+| --- | --- | --- |
+| development | `eas build -p android --profile development` | APK with the dev client, for `npm start` |
+| preview | `eas build -p android --profile preview` | installable APK to share for testing |
+| production | `eas build -p android --profile production` | app bundle (.aab) for Google Play |
+
+Version codes are kept by EAS (`appVersionSource: remote`) and go up with each production build.
+EAS cloud builds come out of your Expo account's build allowance.
 
 ## What's in the MVP
 

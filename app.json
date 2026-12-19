@@ -9,7 +9,6 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.getpaid.app",
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#141210",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -66,6 +65,11 @@
     "description": "Track and chase late client payments. Everything stays on your phone.",
     "platforms": [
       "android"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1072703e-9c23-420a-8943-ef9a652686f9"
+      }
+    }
   }
 }
