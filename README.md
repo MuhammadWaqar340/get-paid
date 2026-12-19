@@ -27,6 +27,11 @@ EAS build profiles (`eas.json`; the project is linked through `extra.eas.project
 | preview | `eas build -p android --profile preview` | installable APK to share for testing |
 | production | `eas build -p android --profile production` | app bundle (.aab) for Google Play |
 
+**Free test APK without EAS:** every push to `main` (or *Run workflow* on the "Android test APK"
+workflow) builds an APK on GitHub Actions. Open the repository's Actions tab, pick the latest
+"Android test APK" run, and download `get-paid-test-apk-<n>` under Artifacts (a zip holding the APK).
+It's signed with a debug key, so it's for testing only, and built for 64-bit ARM phones.
+
 Version codes are kept by EAS (`appVersionSource: remote`) and go up with each production build.
 EAS cloud builds come out of your Expo account's build allowance.
 
