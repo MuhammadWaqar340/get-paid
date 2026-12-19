@@ -8,7 +8,7 @@
     "scheme": "getpaid",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "app.getpaid.android",
+      "package": "com.getpaid.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#141210",
