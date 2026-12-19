@@ -1,56 +1,63 @@
-# Welcome to your Expo app 👋
+# Get Paid
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An Android-first Expo (React Native) app for freelancers to track and chase late client payments.
+Everything lives on the phone: no account, no server, no ads.
 
-## Get started
+Built from the Get Paid feature list, the Noir & Champagne design system and the Get Paid prototype.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npm run android      # starts Metro; open in a development build on an Android phone or emulator
+npm test             # unit tests for the ladder, templates, money, limits and notification plan
+npm run typecheck
+npm run lint
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The app uses native modules that Expo Go may not include in the same version (SQLite, notifications,
+contacts, date picker), so use a development build: `npx expo run:android` with Android Studio
+installed, or an EAS development build. Both are free for local use; EAS cloud builds need an Expo
+account.
 
-### Other setup steps
+## What's in the MVP
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Area | Where |
+| --- | --- |
+| First run: welcome, three skippable setup steps, tone, payment details, sample payment | `src/app/welcome.tsx`, `src/app/setup.tsx` |
+| Add a payment in 10 seconds (amount keypad, client autocomplete and contacts, due chips, channel, note, save and add another) | `src/screens/add-payment.tsx` |
+| Status board: Due, Overdue, Paid with counts, summary per currency, today strip, swipe to mark paid or send, search and filters, empty states | `src/screens/board/` |
+| Payment detail: next reminder, timeline, mark paid with date, snooze, edit, delete with undo | `src/screens/payment-detail.tsx` |
+| Message ladder: friendly, firm, final in three tones; preview and quick edit; share sheet, WhatsApp click-to-chat, email and SMS links; "Did you send it?" check | `src/screens/send-reminder.tsx`, `src/domain/templates.ts`, `src/domain/ladder.ts` |
+| Clients and client history (Pro): average days late, on-time rate, longest wait, reliability label | `src/screens/clients.tsx`, `src/screens/client-profile.tsx` |
+| Local notifications: stage notes, daily digest, Send / Mark paid / Snooze actions, reminder hour, rescheduled on every change | `src/notifications/` |
+| Settings: profile, messages and ladder timing, reminders, theme, backup and restore, privacy | `src/screens/settings*.tsx` |
+| Free tier of 3 active clients; one-time Pro unlock with custom template sets and a fourth stage | `src/domain/history.ts`, `src/app/pro.tsx`, `src/screens/settings-templates.tsx` |
 
-## Learn more
+## How it's built
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Data**: one SQLite database (`expo-sqlite`), migrations in `src/data/db.ts`, queries in
+  `src/data/repo.ts`. `src/data/store.tsx` loads everything into memory (a freelancer's payments are
+  small), and every write reloads and reschedules notifications.
+- **Money**: integer minor units per currency, never converted, so no exchange-rate API.
+- **Dates**: local calendar days as `YYYY-MM-DD` strings (`src/domain/dates.ts`).
+- **Ladder**: the next unsent stage becomes ready at due date + offset (0, 7, 14 by default), pushed
+  back by a snooze. Sending a later stage skips earlier ones.
+- **Notifications**: `planNotifications` (pure, tested) works out two weeks of notes; the scheduler
+  cancels all and schedules the plan. One payment ready gets a stage note with actions; several get one
+  digest.
+- **Sending**: no messaging API. WhatsApp uses its free `wa.me` click-to-chat link when the client's
+  number has a country code; email uses `mailto:`; SMS uses `sms:`; anything else uses the Android
+  share sheet.
+- **Design**: tokens in `src/theme.ts` mirror the design system's `tokens.json`. Fonts are Cormorant
+  Garamond and Manrope (SIL OFL), icons are Phosphor Light (MIT).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Not done yet
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Selling Pro.** `src/data/billing.ts` is a stub: purchases need a Google Play developer account, a
+  product in Play Console and a billing library in a development build. Development builds show a
+  "Test unlock" button so the Pro screens can be tried.
+- **App icon and splash art** are still the Expo template images; the colours are set to the design.
+- **Not run on a device yet.** The code typechecks, lints, passes its unit tests and bundles for
+  Android, but nobody has tapped through it on a phone.
+- The Pro price is still open (the feature list suggests setting it after interviews).

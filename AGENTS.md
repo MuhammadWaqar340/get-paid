@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Get Paid project notes
+
+- Android only. iOS, cloud sync, accounts, bank linking, AI features, invoice generation and messaging APIs are out of scope.
+- $0 budget: no servers, no paid APIs, no ads. Don't sign up for services, publish, or spend money without asking the owner.
+- Keep copy and sample data global: no specific country or region.
+- Design tokens live in `src/theme.ts` and mirror the Noir & Champagne design system's `tokens.json`. Use tokens, never hard-coded colours or sizes. Garnet (`overdue`) only on chips and figures; gold for accents only.
+- Domain logic in `src/domain/` and `src/notifications/plan.ts` is pure and unit-tested (`npm test`). Keep it free of React Native imports.
+- Schema changes: add a new entry to `MIGRATIONS` in `src/data/db.ts`; never edit a shipped one.
+- This environment can't reach api.expo.dev: run `npx expo install` and `npx expo lint` with `EXPO_OFFLINE=1`.

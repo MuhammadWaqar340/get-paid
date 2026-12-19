@@ -1,0 +1,66 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/text';
+import { formatMoney, totalsByCurrency } from '@/domain/money';
+import { useTheme } from '@/hooks/use-theme';
+import { radius, shadow, space } from '@/theme';
+
+type Amounts = { amountMinor: number; currency: string }[];
+
+/** The onyx summary card: always hero, with gold figures, in both themes. */
+export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
+  owed: Amounts;
+  overdue: Amounts;
+  paidThisMonth: Amounts;
+  monthLabel: string;
+}) {
+  const { c, name } = useTheme();
+  const owedTotals = totalsByCurrency(owed);
+  const [first, ...rest] = owedTotals;
+  const line = (items: Amounts) =>
+    totalsByCurrency(items).map((t) => formatMoney(t.amountMinor, t.currency)).join(' · ') || 'Nothing';
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Owed to you: ${line(owed)}. Overdue: ${line(overdue)}. Paid in ${monthLabel}: ${line(paidThisMonth)}.`}
+      style={[styles.card, { backgroundColor: c.hero }, shadow('raised', name)]}>
+      <Text variant="overline" color="heroMuted">
+        Owed to you
+      </Text>
+      <Text variant="amountXl" color="heroGold" adjustsFontSizeToFit numberOfLines={1}>
+        {first ? formatMoney(first.amountMinor, first.currency) : 'Nothing'}
+      </Text>
+      {rest.length > 0 && (
+        <Text variant="body" color="heroMuted">
+          and {rest.map((t) => formatMoney(t.amountMinor, t.currency)).join(' and ')}
+        </Text>
+      )}
+      <View style={[styles.split, { borderTopColor: c.heroLine }]}>
+        <View style={styles.col}>
+          <Text variant="overline" color="heroMuted">
+            Overdue
+          </Text>
+          <Text variant="label" color={overdue.length ? 'heroAlert' : 'onHero'}>
+            {line(overdue)}
+          </Text>
+        </View>
+        <View style={[styles.col, styles.colRight, { borderLeftColor: c.heroLine }]}>
+          <Text variant="overline" color="heroMuted">
+            Paid in {monthLabel}
+          </Text>
+          <Text variant="label" color="onHero">
+            {line(paidThisMonth)}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: radius.lg, padding: space[5], gap: space[1] },
+  split: { flexDirection: 'row', borderTopWidth: 1, marginTop: space[3], paddingTop: space[3] },
+  col: { flex: 1, gap: 2 },
+  colRight: { borderLeftWidth: 1, paddingLeft: space[4] },
+});
