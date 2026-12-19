@@ -30,6 +30,8 @@ EAS build profiles (`eas.json`; the project is linked through `extra.eas.project
 **Free test APK without EAS:** every push to `main` (or *Run workflow* on the "Android test APK"
 workflow) builds an APK on GitHub Actions. Open the repository's Actions tab, pick the latest
 "Android test APK" run, and download `get-paid-test-apk-<n>` under Artifacts (a zip holding the APK).
+Each build is also attached to the **test-latest** pre-release, so this link always downloads the
+newest APK directly: https://github.com/MuhammadWaqar340/get-paid/releases/download/test-latest/get-paid-test.apk
 It's signed with a debug key, so it's for testing only, and built for 64-bit ARM phones.
 
 Version codes are kept by EAS (`appVersionSource: remote`) and go up with each production build.

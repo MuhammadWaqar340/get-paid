@@ -12,6 +12,9 @@ concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write # to publish the test-latest pre-release
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -54,3 +57,17 @@ jobs:
           name: get-paid-test-apk-${{ github.run_number }}
           path: out/*.apk
           retention-days: 30
+
+      # A direct download link that always points at the newest test build:
+      # https://github.com/<owner>/<repo>/releases/download/test-latest/get-paid-test.apk
+      - name: Publish the test-latest pre-release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/*.apk out/get-paid-test.apk
+          gh release delete test-latest --yes --cleanup-tag || true
+          gh release create test-latest out/get-paid-test.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Test build (latest)" \
+            --notes "Debug-signed test build of commit ${GITHUB_SHA::7}, for installing on a phone to try the app. Not for Google Play. Built for 64-bit ARM phones. Replaced by every push to main."
