@@ -52,12 +52,16 @@ account.
 - **Design**: tokens in `src/theme.ts` mirror the design system's `tokens.json`. Fonts are Cormorant
   Garamond and Manrope (SIL OFL), icons are Phosphor Light (MIT).
 
+- **Icon and splash**: a fine champagne ring around a Cormorant Garamond "G" with one gold
+  diamond, on onyx. Sources are SVGs in `assets/brand/`, generated with the PNGs in `assets/images/`
+  by `npm run brand` (`scripts/make-brand-assets.js`, uses Playwright's Chromium). The adaptive icon
+  keeps the mark inside Android's safe zone, and the monochrome layer serves themed icons.
+
 ## Not done yet
 
 - **Selling Pro.** `src/data/billing.ts` is a stub: purchases need a Google Play developer account, a
   product in Play Console and a billing library in a development build. Development builds show a
   "Test unlock" button so the Pro screens can be tried.
-- **App icon and splash art** are still the Expo template images; the colours are set to the design.
 - **Not run on a device yet.** The code typechecks, lints, passes its unit tests and bundles for
   Android, but nobody has tapped through it on a phone.
 - The Pro price is still open (the feature list suggests setting it after interviews).
