@@ -88,7 +88,7 @@ export function PaymentDetail({ id }: { id: number }) {
         <Text variant="overline" color="inkMuted">
           {[name, p.note].filter(Boolean).join(' · ')}
         </Text>
-        <Text variant="amountXl" color={view.status === 'overdue' ? 'overdue' : 'ink'} adjustsFontSizeToFit numberOfLines={1}>
+        <Text variant="amountXl" color="ink" adjustsFontSizeToFit numberOfLines={1}>
           {amount}
         </Text>
         <StatusChip
@@ -137,7 +137,7 @@ export function PaymentDetail({ id }: { id: number }) {
 
       {view.status !== 'paid' ? (
         <View style={styles.actions}>
-          <Button label="Mark as paid" variant="outline" icon={<Icon name="paid" size={20} />} onPress={() => setSheet('paid')} style={styles.flex} />
+          <Button label="Mark as paid" variant="quiet" icon={<Icon name="check" size={20} color={c.ink} />} onPress={() => setSheet('paid')} style={styles.flex} />
           <Button label="Snooze" variant="outline" icon={<Icon name="snooze" size={20} />} onPress={() => setSheet('snooze')} style={styles.flex} />
         </View>
       ) : (

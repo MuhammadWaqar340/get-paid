@@ -1,6 +1,14 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Children, type ReactNode } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -16,7 +24,11 @@ export function Screen({
   footer,
   contentStyle,
   ...rest
-}: ScrollViewProps & { header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle> }) {
+}: ScrollViewProps & {
+  header?: ReactNode;
+  footer?: ReactNode;
+  contentStyle?: StyleProp<ViewStyle>;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -29,7 +41,14 @@ export function Screen({
         {children}
       </ScrollView>
       {footer && (
-        <View style={[styles.footer, { paddingBottom: insets.bottom + space[4], backgroundColor: c.canvas }]}>
+        <View
+          style={[
+            styles.footer,
+            {
+              paddingBottom: insets.bottom + space[4],
+              backgroundColor: c.canvas,
+            },
+          ]}>
           {footer}
         </View>
       )}
@@ -39,6 +58,7 @@ export function Screen({
 
 /** App bar with a back arrow, an overline and an optional action on the right. */
 export function AppBar({ title, right, onBack }: { title?: string; right?: ReactNode; onBack?: () => void }) {
+  const { c } = useTheme();
   return (
     <View style={styles.appBar}>
       <Pressable
@@ -46,7 +66,11 @@ export function AppBar({ title, right, onBack }: { title?: string; right?: React
         accessibilityLabel="Back"
         hitSlop={8}
         onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
-        style={styles.iconBtn}>
+        style={({ pressed }) => [
+          styles.iconBtn,
+          { borderColor: c.line },
+          pressed && { backgroundColor: c.surfaceSunken },
+        ]}>
         <Icon name="back" />
       </Pressable>
       {title ? (
@@ -61,7 +85,12 @@ export function AppBar({ title, right, onBack }: { title?: string; right?: React
   );
 }
 
-export function Card({ children, style, onPress, accessibilityLabel }: {
+export function Card({
+  children,
+  style,
+  onPress,
+  accessibilityLabel,
+}: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
@@ -101,7 +130,7 @@ export function Row({
       accessibilityRole={onPress ? 'button' : undefined}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { borderColor: c.line }, pressed && { opacity: 0.8 }]}>
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
       {icon}
       <View style={styles.flex}>
         <Text variant="title">{title}</Text>
@@ -116,11 +145,26 @@ export function Row({
   );
 }
 
+/** Settings-style rows in one card, with a hairline between rows (the prototype's grouped list). */
+export function Group({ children }: { children: ReactNode }) {
+  const { c, name } = useTheme();
+  const items = Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[styles.group, { backgroundColor: c.surface, borderColor: c.line }, shadow('card', name)]}>
+      {items.map((child, i) => (
+        <View key={i} style={i > 0 && [styles.groupRule, { borderTopColor: c.line }]}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Monogram({ name: label }: { name: string }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.avatar, { backgroundColor: c.goldSoft }]} importantForAccessibility="no-hide-descendants">
-      <Text variant="title" color="onGoldSoft" style={{ fontFamily: 'CormorantGaramond_600SemiBold', fontSize: 20 }}>
+    <View style={[styles.avatar, { borderColor: c.gold }]} importantForAccessibility="no-hide-descendants">
+      <Text variant="title" color="gold" style={styles.monogram}>
         {label.trim().charAt(0).toUpperCase() || '?'}
       </Text>
     </View>
@@ -163,27 +207,44 @@ const styles = StyleSheet.create({
   appBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: space[2],
-    minHeight: 56,
+    gap: space[3],
+    paddingHorizontal: 18,
+    minHeight: 60,
   },
   appBarTitle: { flex: 1, textAlign: 'center' },
   appBarRight: { minWidth: size.touch, alignItems: 'flex-end' },
-  iconBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 2,
+  },
   card: { borderRadius: radius.lg, borderWidth: 1, padding: space[5] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[3],
-    minHeight: 64,
+    gap: 14,
+    minHeight: 56,
     paddingVertical: space[3],
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  group: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: 18 },
+  groupRule: { borderTopWidth: 1 },
   avatar: {
     width: size.avatar,
     height: size.avatar,
     borderRadius: radius.full,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  monogram: {
+    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontSize: 18,
+    lineHeight: 22,
+    letterSpacing: 0.5,
   },
   section: { marginTop: space[4] },
   fab: {

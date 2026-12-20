@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/chips';
 import { Icon } from '@/components/icons';
-import { AppBar, Row, Screen, SectionLabel } from '@/components/layout';
+import { AppBar, Group, Row, Screen, SectionLabel } from '@/components/layout';
 import { Text } from '@/components/text';
 import { useStore } from '@/data/store';
 import { TONE_INFO } from '@/domain/templates';
@@ -33,7 +33,10 @@ export function SettingsMessages() {
         accessibilityLabel="Tone"
         value={settings.tone}
         onChange={(tone) => store.updateSettings({ tone })}
-        options={(Object.keys(TONE_INFO) as Tone[]).map((t) => ({ value: t, label: TONE_INFO[t].label }))}
+        options={(Object.keys(TONE_INFO) as Tone[]).map((t) => ({
+          value: t,
+          label: TONE_INFO[t].label,
+        }))}
       />
       <Text variant="body" color="inkMuted">
         {TONE_INFO[settings.tone].blurb}. {TONE_INFO[settings.tone].sample}
@@ -62,22 +65,24 @@ export function SettingsMessages() {
         ))}
 
       <SectionLabel>Templates</SectionLabel>
-      <Row
-        title="Custom templates"
-        value="Rewrite stages, add a fourth, sets per client"
-        right={
-          settings.proUnlocked ? undefined : (
-            <View style={[styles.proTag, { backgroundColor: c.goldSoft }]}>
-              <Icon name="pro" size={16} color={c.gold} />
-              <Text variant="caption" color="gold">
-                Pro
-              </Text>
-            </View>
-          )
-        }
-        onPress={() => router.push(settings.proUnlocked ? '/settings/templates' : '/pro')}
-      />
-      <Row title="Default templates" value="English, filled with client, amount and dates" />
+      <Group>
+        <Row
+          title="Custom templates"
+          value="Rewrite stages, add a fourth, sets per client"
+          right={
+            settings.proUnlocked ? undefined : (
+              <View style={[styles.proTag, { backgroundColor: c.goldSoft }]}>
+                <Icon name="pro" size={16} color={c.gold} />
+                <Text variant="caption" color="gold">
+                  Pro
+                </Text>
+              </View>
+            )
+          }
+          onPress={() => router.push(settings.proUnlocked ? '/settings/templates' : '/pro')}
+        />
+        <Row title="Default templates" value="English, filled with client, amount and dates" />
+      </Group>
     </Screen>
   );
 }
@@ -96,7 +101,17 @@ function StageRow({ numeral, name, value }: { numeral: string; name: string; val
   );
 }
 
-function Stepper({ numeral, name, days, onChange }: { numeral: string; name: string; days: number; onChange: (d: number) => void }) {
+function Stepper({
+  numeral,
+  name,
+  days,
+  onChange,
+}: {
+  numeral: string;
+  name: string;
+  days: number;
+  onChange: (d: number) => void;
+}) {
   const { c } = useTheme();
   const btn = (label: string, delta: number) => (
     <Pressable
@@ -146,5 +161,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   days: { minWidth: 92, textAlign: 'center' },
-  proTag: { flexDirection: 'row', gap: 4, alignItems: 'center', borderRadius: radius.sm, paddingHorizontal: space[2], paddingVertical: 2 },
+  proTag: {
+    flexDirection: 'row',
+    gap: 4,
+    alignItems: 'center',
+    borderRadius: radius.sm,
+    paddingHorizontal: space[2],
+    paddingVertical: 2,
+  },
 });

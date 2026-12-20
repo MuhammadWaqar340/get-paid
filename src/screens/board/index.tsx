@@ -108,7 +108,7 @@ export function Board() {
             setCurrencyFilter('all');
             setChannelFilter('all');
           }}
-          style={styles.iconBtn}>
+          style={({ pressed }) => [styles.iconBtn, { borderColor: c.line }, pressed && { backgroundColor: c.surfaceSunken }]}>
           <Icon name={searchOpen ? 'close' : 'search'} />
         </Pressable>
       )}
@@ -180,19 +180,20 @@ export function Board() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setTab('overdue')}
-                style={[styles.today, { backgroundColor: c.goldSoft }]}>
+                style={[styles.today, { backgroundColor: c.surface, borderColor: c.line }]}>
                 <Icon name="bell" size={20} color={c.gold} />
-                <Text variant="label" color="onGoldSoft" style={styles.flex} numberOfLines={2}>
+                <Text variant="label" color="ink" style={styles.flex} numberOfLines={2}>
                   {readyToday.length} {readyToday.length === 1 ? 'reminder' : 'reminders'} ready today
-                  <Text variant="body" color="onGoldSoft">
+                  <Text variant="body" color="inkMuted">
                     {' · '}
                     {[...new Set(readyToday.map((r) => store.clientById(r.p.clientId)?.name))].join(', ')}
                   </Text>
                 </Text>
+                <Icon name="chevron" size={16} color={c.inkSubtle} />
               </Pressable>
             )}
 
-            <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: c.surfaceSunken }]}>
+            <View accessibilityRole="tablist" style={[styles.tabs, { borderBottomColor: c.line }]}>
               {(
                 [
                   ['due', 'Due', due.length],
@@ -208,13 +209,19 @@ export function Board() {
                     accessibilityState={{ selected }}
                     accessibilityLabel={`${label}, ${count}`}
                     onPress={() => setTab(key)}
-                    style={[styles.tab, selected && { backgroundColor: c.surface }]}>
-                    <Text variant="label" color={selected ? 'ink' : 'inkMuted'}>
+                    style={[styles.tab, { borderBottomColor: selected ? c.gold : 'transparent' }]}>
+                    <Text variant="label" color={selected ? 'ink' : 'inkSubtle'}>
                       {label}
                     </Text>
-                    <Text variant="caption" color={key === 'overdue' && count > 0 ? 'overdue' : 'inkSubtle'}>
-                      {count}
-                    </Text>
+                    <View
+                      style={[
+                        styles.count,
+                        { backgroundColor: key === 'overdue' && count > 0 ? c.overdueSoft : c.surfaceSunken },
+                      ]}>
+                      <Text variant="caption" color={key === 'overdue' && count > 0 ? 'overdue' : 'inkMuted'} style={styles.countText}>
+                        {count}
+                      </Text>
+                    </View>
                   </Pressable>
                 );
               })}
@@ -373,7 +380,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-end', paddingTop: space[4] },
-  iconBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.full, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   filters: { gap: space[3] },
   search: {
     flexDirection: 'row',
@@ -383,17 +390,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[4],
     minHeight: 48,
   },
-  today: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md, padding: space[4] },
-  tabs: { flexDirection: 'row', borderRadius: radius.full, padding: 4 },
-  tab: {
-    flex: 1,
+  today: {
     flexDirection: 'row',
-    gap: space[1],
     alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 44,
-    borderRadius: radius.full,
+    gap: space[3],
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingVertical: space[3],
+    paddingHorizontal: space[4],
   },
+  tabs: { flexDirection: 'row', gap: space[6], borderBottomWidth: 1 },
+  tab: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+    minHeight: 44,
+    borderBottomWidth: 1.5,
+    marginBottom: -1,
+  },
+  count: { borderRadius: radius.full, paddingHorizontal: 6, paddingVertical: 1 },
+  countText: { fontFamily: 'Manrope_600SemiBold', fontSize: 11 },
   group: { gap: space[3] },
   groupHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space[2] },
   empty: { alignItems: 'center', gap: space[3], paddingVertical: space[12], paddingHorizontal: space[5] },

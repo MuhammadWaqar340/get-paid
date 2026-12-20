@@ -38,7 +38,7 @@ function TabBar({ state, navigateToTab }: TabBarProps) {
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.line, paddingBottom: insets.bottom + space[2] }]}>
+      style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.line, paddingBottom: insets.bottom }]}>
       {state.routes.map((route, i) => {
         const tab = TABS.find((t) => t.name === route.name);
         if (!tab) return null;
@@ -53,12 +53,11 @@ function TabBar({ state, navigateToTab }: TabBarProps) {
               if (!focused) navigateToTab(route.key);
             }}
             style={styles.item}>
-            <View style={[styles.pill, focused && { backgroundColor: c.goldSoft }]}>
-              <Icon name={tab.icon} color={focused ? c.gold : c.inkMuted} />
-            </View>
-            <Text variant="caption" color={focused ? 'ink' : 'inkMuted'} style={focused && styles.bold}>
+            <Icon name={tab.icon} color={focused ? c.ink : c.inkSubtle} />
+            <Text variant="caption" color={focused ? 'ink' : 'inkSubtle'} style={styles.label}>
               {tab.label}
             </Text>
+            <View style={[styles.dot, { backgroundColor: focused ? c.gold : 'transparent' }]} />
           </Pressable>
         );
       })}
@@ -67,8 +66,8 @@ function TabBar({ state, navigateToTab }: TabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space[2] },
-  item: { flex: 1, alignItems: 'center', gap: 2, minHeight: 56, justifyContent: 'center' },
-  pill: { paddingHorizontal: space[5], paddingVertical: 4, borderRadius: radius.full },
-  bold: { fontFamily: 'Manrope_700Bold' },
+  bar: { flexDirection: 'row', borderTopWidth: 1 },
+  item: { flex: 1, alignItems: 'center', gap: 4, height: 72, justifyContent: 'center', paddingTop: space[2] },
+  label: { fontFamily: 'Manrope_600SemiBold', fontSize: 11, letterSpacing: 0.4 },
+  dot: { width: 4, height: 4, borderRadius: radius.full },
 });

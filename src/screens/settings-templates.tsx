@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Button } from '@/components/button';
 import { ChoiceChips } from '@/components/chips';
 import { TextField } from '@/components/fields';
-import { AppBar, Card, Row, Screen, SectionLabel } from '@/components/layout';
+import { AppBar, Card, Group, Row, Screen, SectionLabel } from '@/components/layout';
 import { useSnackbar } from '@/components/snackbar';
 import { Text } from '@/components/text';
 import { useStore } from '@/data/store';
@@ -40,20 +40,24 @@ export function SettingsTemplates() {
         Template sets
       </Text>
       <Text variant="body" color="inkMuted">
-        Write your own wording for each stage, then choose a set for a client on their profile. Clients without a set use
-        the default templates in your tone.
+        Write your own wording for each stage, then choose a set for a client on their profile. Clients without a set
+        use the default templates in your tone.
       </Text>
-      {store.templates.map((t) => {
-        const users = store.clients.filter((c) => c.templateSetId === t.id).length;
-        return (
-          <Row
-            key={t.id}
-            title={t.name}
-            value={users ? `Used for ${users} ${users === 1 ? 'client' : 'clients'}` : 'Not used yet'}
-            onPress={() => setEditing(t.id)}
-          />
-        );
-      })}
+      {store.templates.length > 0 && (
+        <Group>
+          {store.templates.map((t) => {
+            const users = store.clients.filter((c) => c.templateSetId === t.id).length;
+            return (
+              <Row
+                key={t.id}
+                title={t.name}
+                value={users ? `Used for ${users} ${users === 1 ? 'client' : 'clients'}` : 'Not used yet'}
+                onPress={() => setEditing(t.id)}
+              />
+            );
+          })}
+        </Group>
+      )}
       <Button label="New template set" variant="outline" onPress={() => setEditing('new')} />
     </Screen>
   );
@@ -103,14 +107,20 @@ function TemplateEditor({ setId, onDone }: { setId: number | null; onDone: () =>
   };
 
   return (
-    <Screen header={<AppBar title="Edit template" onBack={onDone} right={<Button label="Save" variant="ghost" onPress={save} />} />}>
+    <Screen
+      header={
+        <AppBar title="Edit template" onBack={onDone} right={<Button label="Save" variant="ghost" onPress={save} />} />
+      }>
       <TextField label="Set name" value={name} onChangeText={setName} />
       <ChoiceChips<StageKey>
         scroll
         accessibilityLabel="Stage"
         value={stage}
         onChange={setStage}
-        options={stages.map((s) => ({ value: s.key, label: `${s.numeral} · ${s.name}` }))}
+        options={stages.map((s) => ({
+          value: s.key,
+          label: `${s.numeral} · ${s.name}`,
+        }))}
       />
       <View style={[styles.box, { borderColor: c.outline, backgroundColor: c.surface }]}>
         <Text variant="overline" color="inkMuted">
@@ -150,7 +160,12 @@ function TemplateEditor({ setId, onDone }: { setId: number | null; onDone: () =>
       <Button
         label="Reset this stage to the default"
         variant="ghost"
-        onPress={() => setBodies((b) => ({ ...b, [stage]: defaultTemplate(settings.tone, stage) }))}
+        onPress={() =>
+          setBodies((b) => ({
+            ...b,
+            [stage]: defaultTemplate(settings.tone, stage),
+          }))
+        }
         style={styles.left}
       />
       <SectionLabel>Preview</SectionLabel>
@@ -174,8 +189,19 @@ function TemplateEditor({ setId, onDone }: { setId: number | null; onDone: () =>
 
 const styles = StyleSheet.create({
   left: { alignSelf: 'flex-start', paddingHorizontal: 0 },
-  box: { borderWidth: 1, borderRadius: radius.md, padding: space[4], gap: space[2] },
+  box: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: space[4],
+    gap: space[2],
+  },
   input: { minHeight: 180, textAlignVertical: 'top', padding: 0 },
   tokens: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  token: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space[3], minHeight: 40, justifyContent: 'center' },
+  token: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: space[3],
+    minHeight: 40,
+    justifyContent: 'center',
+  },
 });

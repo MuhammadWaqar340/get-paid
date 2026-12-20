@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Linking, Switch, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Card, Row, Screen, AppBar } from '@/components/layout';
+import { Icon } from '@/components/icons';
+import { AppBar, Card, Group, Row, Screen, SectionLabel } from '@/components/layout';
+import { Toggle } from '@/components/toggle';
 import { pickTime } from '@/components/pick-date';
 import { Text } from '@/components/text';
 import { useStore } from '@/data/store';
@@ -29,7 +31,10 @@ export function SettingsReminders() {
     if (!t) return;
     // Reminders never arrive at night: keep them between 7:00 and 21:00.
     const hour = Math.min(21, Math.max(7, t[0]));
-    store.updateSettings({ reminderHour: hour, reminderMinute: hour === t[0] ? t[1] : 0 });
+    store.updateSettings({
+      reminderHour: hour,
+      reminderMinute: hour === t[0] ? t[1] : 0,
+    });
   };
 
   return (
@@ -54,34 +59,53 @@ export function SettingsReminders() {
           />
         </Card>
       )}
-      <Row title="Reminder time" value={`${time} · between 7:00 and 21:00`} onPress={changeTime} />
+      <Group>
+        <Row
+          title="Reminder time"
+          value={`${time} · between 7:00 and 21:00`}
+          onPress={changeTime}
+          icon={<Icon name="snooze" color={c.gold} />}
+        />
+      </Group>
       <Text variant="caption" color="inkSubtle">
         Reminders never arrive at night.
       </Text>
-      <ToggleRow
-        title="Daily summary"
-        value="One note: “2 payments need a nudge today”"
-        on={settings.dailyDigest}
-        onChange={toggle('dailyDigest')}
-      />
-      <ToggleRow
-        title="Stage notes"
-        value="When a payment falls due and when each stage is ready"
-        on={settings.stageNotes}
-        onChange={toggle('stageNotes')}
-      />
-      <ToggleRow
-        title="Actions on the note"
-        value="Send reminder, Mark paid, Snooze"
-        on={settings.notificationActions}
-        onChange={toggle('notificationActions')}
-      />
+      <SectionLabel>Notes</SectionLabel>
+      <Group>
+        <ToggleRow
+          title="Daily summary"
+          value="One note: “2 payments need a nudge today”"
+          on={settings.dailyDigest}
+          onChange={toggle('dailyDigest')}
+        />
+        <ToggleRow
+          title="Stage notes"
+          value="When a payment falls due and when each stage is ready"
+          on={settings.stageNotes}
+          onChange={toggle('stageNotes')}
+        />
+        <ToggleRow
+          title="Actions on the note"
+          value="Send reminder, Mark paid, Snooze"
+          on={settings.notificationActions}
+          onChange={toggle('notificationActions')}
+        />
+      </Group>
     </Screen>
   );
 }
 
-function ToggleRow({ title, value, on, onChange }: { title: string; value: string; on: boolean; onChange: (v: boolean) => void }) {
-  const { c } = useTheme();
+function ToggleRow({
+  title,
+  value,
+  on,
+  onChange,
+}: {
+  title: string;
+  value: string;
+  on: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <Row
       title={title}
@@ -89,10 +113,9 @@ function ToggleRow({ title, value, on, onChange }: { title: string; value: strin
       onPress={() => onChange(!on)}
       right={
         <View importantForAccessibility="no-hide-descendants">
-          <Switch value={on} onValueChange={onChange} trackColor={{ true: c.gold, false: c.outline }} thumbColor={c.surface} />
+          <Toggle value={on} onChange={onChange} />
         </View>
       }
     />
   );
 }
-

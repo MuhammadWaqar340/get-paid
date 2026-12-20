@@ -1,11 +1,10 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/button';
 import { ChoiceChips } from '@/components/chips';
 import { Icon } from '@/components/icons';
-import { Card, Row, Screen, SectionLabel } from '@/components/layout';
+import { Card, Group, Row, Screen, SectionLabel } from '@/components/layout';
 import { Text } from '@/components/text';
 import { useStore } from '@/data/store';
 import { shortDate } from '@/domain/dates';
@@ -13,7 +12,7 @@ import { activeClientIds } from '@/domain/history';
 import { TONE_INFO } from '@/domain/templates';
 import { FREE_ACTIVE_CLIENT_LIMIT, type ThemePref } from '@/domain/types';
 import { useTheme } from '@/hooks/use-theme';
-import { space } from '@/theme';
+import { radius, space } from '@/theme';
 
 export function SettingsScreen() {
   const store = useStore();
@@ -37,34 +36,47 @@ export function SettingsScreen() {
             Get Paid Pro
           </Text>
           <Text variant="caption" color="heroMuted">
-            {settings.proUnlocked ? 'Unlocked on this phone. Thank you.' : `Free plan · ${active} of ${FREE_ACTIVE_CLIENT_LIMIT} clients`}
+            {settings.proUnlocked
+              ? 'Unlocked on this phone. Thank you.'
+              : `Free plan · ${active} of ${FREE_ACTIVE_CLIENT_LIMIT} clients`}
           </Text>
         </View>
         {!settings.proUnlocked && (
-          <Button label="Unlock" variant="outline" onPress={() => router.push('/pro')} style={{ borderColor: c.heroGold }} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/pro')}
+            style={({ pressed }) => [styles.unlock, { borderColor: c.heroGold }, pressed && { opacity: 0.8 }]}>
+            <Text variant="label" color="heroGold">
+              Unlock
+            </Text>
+          </Pressable>
         )}
       </Card>
 
-      <View>
+      <Group>
         <Row
-          icon={<Icon name="user" color={c.inkMuted} />}
+          icon={<Icon name="user" color={c.gold} />}
           title="Profile and payment details"
-          value={settings.name ? `${settings.name}${settings.signOff ? ` · signs as ${settings.signOff}` : ''}` : 'Add your name'}
+          value={
+            settings.name
+              ? `${settings.name}${settings.signOff ? ` · signs as ${settings.signOff}` : ''}`
+              : 'Add your name'
+          }
           onPress={() => router.push('/settings/profile')}
         />
         <Row
-          icon={<Icon name="send" color={c.inkMuted} />}
+          icon={<Icon name="send" color={c.gold} />}
           title="Messages and timing"
           value={`${TONE_INFO[settings.tone].label} tone · firm at ${settings.ladder.firm} days, final at ${settings.ladder.final}`}
           onPress={() => router.push('/settings/messages')}
         />
         <Row
-          icon={<Icon name="bell" color={c.inkMuted} />}
+          icon={<Icon name="bell" color={c.gold} />}
           title="Reminders"
           value={settings.dailyDigest ? `Daily summary at ${time}` : `Notes at ${time}`}
           onPress={() => router.push('/settings/reminders')}
         />
-      </View>
+      </Group>
 
       <SectionLabel>Theme</SectionLabel>
       <ChoiceChips<ThemePref>
@@ -78,20 +90,22 @@ export function SettingsScreen() {
         ]}
       />
 
-      <View>
+      <Group>
         <Row
-          icon={<Icon name="backup" color={c.inkMuted} />}
+          icon={<Icon name="backup" color={c.gold} />}
           title="Backup and restore"
-          value={settings.lastBackupAt ? `Last backup ${shortDate(settings.lastBackupAt.slice(0, 10))}` : 'No backup yet'}
+          value={
+            settings.lastBackupAt ? `Last backup ${shortDate(settings.lastBackupAt.slice(0, 10))}` : 'No backup yet'
+          }
           onPress={() => router.push('/settings/backup')}
         />
         <Row
-          icon={<Icon name="privacy" color={c.inkMuted} />}
+          icon={<Icon name="privacy" color={c.gold} />}
           title="Privacy"
           value="Your data stays on this phone"
           onPress={() => router.push('/settings/privacy')}
         />
-      </View>
+      </Group>
 
       <Text variant="caption" color="inkSubtle" style={styles.version}>
         Get Paid {Constants.expoConfig?.version ?? ''}
@@ -103,6 +117,18 @@ export function SettingsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { paddingTop: space[4] },
-  pro: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4] },
+  pro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+    padding: space[5],
+  },
+  unlock: {
+    minHeight: 40,
+    paddingHorizontal: space[4],
+    borderRadius: radius.md,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
   version: { textAlign: 'center', marginTop: space[4] },
 });

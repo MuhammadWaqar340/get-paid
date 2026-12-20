@@ -25,14 +25,17 @@ export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
       accessible
       accessibilityLabel={`Owed to you: ${line(owed)}. Overdue: ${line(overdue)}. Paid in ${monthLabel}: ${line(paidThisMonth)}.`}
       style={[styles.card, { backgroundColor: c.hero }, shadow('raised', name)]}>
+      <Text style={[styles.mono, { color: c.heroGold }]} importantForAccessibility="no">
+        G
+      </Text>
       <Text variant="overline" color="heroMuted">
         Owed to you
       </Text>
-      <Text variant="amountXl" color="heroGold" adjustsFontSizeToFit numberOfLines={1}>
+      <Text variant="amountXl" color="heroGold" style={styles.big} adjustsFontSizeToFit numberOfLines={1}>
         {first ? formatMoney(first.amountMinor, first.currency) : 'Nothing'}
       </Text>
       {rest.length > 0 && (
-        <Text variant="body" color="heroMuted">
+        <Text variant="label" color="heroGold" style={styles.sub}>
           and {rest.map((t) => formatMoney(t.amountMinor, t.currency)).join(' and ')}
         </Text>
       )}
@@ -45,7 +48,7 @@ export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
             {line(overdue)}
           </Text>
         </View>
-        <View style={[styles.col, styles.colRight, { borderLeftColor: c.heroLine }]}>
+        <View style={styles.col}>
           <Text variant="overline" color="heroMuted">
             Paid in {monthLabel}
           </Text>
@@ -59,8 +62,18 @@ export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: space[5], gap: space[1] },
-  split: { flexDirection: 'row', borderTopWidth: 1, marginTop: space[3], paddingTop: space[3] },
+  card: { borderRadius: radius.lg, padding: space[5], gap: 2, overflow: 'hidden' },
+  big: { fontSize: 36, lineHeight: 40, marginTop: space[1] },
+  sub: { fontSize: 15, lineHeight: 22, opacity: 0.85 },
+  mono: {
+    position: 'absolute',
+    right: -4,
+    top: -22,
+    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontSize: 124,
+    lineHeight: 124,
+    opacity: 0.1,
+  },
+  split: { flexDirection: 'row', gap: 28, borderTopWidth: 1, marginTop: 14, paddingTop: space[3] },
   col: { flex: 1, gap: 2 },
-  colRight: { borderLeftWidth: 1, paddingLeft: space[4] },
 });

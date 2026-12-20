@@ -1,10 +1,17 @@
 import { useState, type ReactNode, type Ref } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
-import { fonts, radius, size, space, type } from '@/theme';
+import { fonts, radius, space, type } from '@/theme';
 
+import { Icon } from './icons';
 import { Text } from './text';
+
+/** The browser preview draws its own focus outline over the field's gold border. */
+const noWebOutline = Platform.select<TextStyle>({
+  web: { outlineStyle: 'none' } as unknown as TextStyle,
+  default: {},
+});
 
 type InputRef = Ref<React.ComponentRef<typeof TextInput>>;
 
@@ -31,7 +38,6 @@ export function TextField({ ref, label, helper, error, right, style, multiline, 
           {
             backgroundColor: c.surface,
             borderColor: error ? c.overdue : focused ? c.gold : c.outline,
-            borderWidth: focused || error ? 2 : 1,
           },
           multiline && styles.multiline,
         ]}>
@@ -51,7 +57,7 @@ export function TextField({ ref, label, helper, error, right, style, multiline, 
             rest.onBlur?.(e);
           }}
           {...rest}
-          style={[type.bodyLg, styles.input, { color: c.ink }, multiline && styles.inputMulti, style]}
+          style={[styles.input, { color: c.ink }, multiline && styles.inputMulti, noWebOutline, style]}
         />
         {right}
       </View>
@@ -65,7 +71,14 @@ export function TextField({ ref, label, helper, error, right, style, multiline, 
 }
 
 /** The big serif amount with its currency button, as on the add sheet. */
-export function AmountField({ ref, currency, value, onChangeText, onCurrencyPress, autoFocus }: {
+export function AmountField({
+  ref,
+  currency,
+  value,
+  onChangeText,
+  onCurrencyPress,
+  autoFocus,
+}: {
   ref?: InputRef;
   currency: string;
   value: string;
@@ -76,15 +89,17 @@ export function AmountField({ ref, currency, value, onChangeText, onCurrencyPres
   const { c } = useTheme();
   return (
     <View style={styles.amountRow}>
-      <Text
-        variant="label"
-        color="gold"
+      <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Currency ${currency}. Change currency`}
         onPress={onCurrencyPress}
-        style={[styles.currency, { borderColor: c.outline }]}>
-        {currency}
-      </Text>
+        hitSlop={8}
+        style={({ pressed }) => [styles.currency, { backgroundColor: c.goldSoft }, pressed && { opacity: 0.8 }]}>
+        <Text variant="label" color="gold" style={styles.currencyText}>
+          {currency}
+        </Text>
+        <Icon name="chevronDown" size={16} color={c.gold} />
+      </Pressable>
       <TextInput
         ref={ref}
         value={value}
@@ -96,7 +111,7 @@ export function AmountField({ ref, currency, value, onChangeText, onCurrencyPres
         placeholderTextColor={c.inkSubtle}
         selectionColor={c.gold}
         cursorColor={c.gold}
-        style={[type.amountXl, styles.amountInput, { color: c.ink }]}
+        style={[type.amountXl, styles.amountInput, { color: c.ink }, noWebOutline]}
       />
     </View>
   );
@@ -105,22 +120,38 @@ export function AmountField({ ref, currency, value, onChangeText, onCurrencyPres
 const styles = StyleSheet.create({
   wrap: { gap: space[2] },
   box: {
-    minHeight: size.touch + 4,
+    minHeight: 52,
     borderRadius: radius.md,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: space[4],
   },
   multiline: { alignItems: 'flex-start', paddingVertical: space[3] },
-  input: { flex: 1, paddingVertical: space[2], fontFamily: fonts.sans },
-  inputMulti: { minHeight: 120, textAlignVertical: 'top' },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: space[3],
+    fontFamily: fonts.sansMedium,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  inputMulti: {
+    minHeight: 96,
+    paddingVertical: 0,
+    fontFamily: fonts.sans,
+    textAlignVertical: 'top',
+  },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   currency: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: space[3],
-    paddingVertical: space[2],
-    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    borderRadius: radius.full,
+    paddingLeft: space[3],
+    paddingRight: space[2],
+    minHeight: 36,
   },
-  amountInput: { flex: 1, paddingVertical: 0 },
+  currencyText: { letterSpacing: 1.2, fontSize: 13 },
+  amountInput: { flex: 1, minWidth: 0, paddingVertical: 0 },
 });

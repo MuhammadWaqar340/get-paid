@@ -246,7 +246,6 @@ export function AddPayment({ editId, presetClient }: { editId?: number; presetCl
           Due
         </Text>
         <ChoiceChips<DueChoice>
-          scroll
           accessibilityLabel="Due date"
           value={dueChoice}
           onChange={setDue}

@@ -41,11 +41,11 @@ export function ChoiceChips<T extends string>({
           styles.chip,
           {
             backgroundColor: selected ? c.goldSoft : c.surface,
-            borderColor: selected ? c.gold : c.outline,
+            borderColor: selected ? c.gold : c.line,
           },
         ]}>
         {o.icon}
-        <Text variant="label" color={selected ? 'onGoldSoft' : 'ink'}>
+        <Text variant="label" color={selected ? 'ink' : 'inkMuted'} style={styles.chipText}>
           {o.label}
         </Text>
       </Pressable>
@@ -75,13 +75,17 @@ export function StatusChip({ status, label }: { status: Status; label: string })
   const { c } = useTheme();
   const look = {
     due: { bg: c.dueSoft, fg: 'due' as const, icon: 'due' as const },
-    overdue: { bg: c.overdueSoft, fg: 'overdue' as const, icon: 'overdue' as const },
+    overdue: {
+      bg: c.overdueSoft,
+      fg: 'overdue' as const,
+      icon: 'overdue' as const,
+    },
     paid: { bg: c.goldSoft, fg: 'gold' as const, icon: 'paid' as const },
   }[status];
   return (
     <View style={[styles.status, { backgroundColor: look.bg }]}>
       <Icon name={look.icon} size={14} color={c[look.fg]} />
-      <Text variant="caption" color={look.fg} style={styles.statusText}>
+      <Text variant="overline" color={look.fg} style={styles.statusText}>
         {label}
       </Text>
     </View>
@@ -94,7 +98,7 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: 40,
     minWidth: size.touch,
-    paddingHorizontal: space[4],
+    paddingHorizontal: 14,
     borderRadius: radius.md,
     borderWidth: 1,
     flexDirection: 'row',
@@ -105,11 +109,12 @@ const styles = StyleSheet.create({
   status: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[1],
+    gap: 5,
+    height: 24,
     paddingHorizontal: space[2],
-    paddingVertical: 3,
     borderRadius: radius.sm,
     alignSelf: 'flex-start',
   },
-  statusText: { fontFamily: 'Manrope_600SemiBold' },
+  chipText: { fontSize: 13 },
+  statusText: { letterSpacing: 0.6 },
 });

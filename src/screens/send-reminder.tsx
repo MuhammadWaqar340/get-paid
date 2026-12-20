@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { AppState, Linking, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icons';
@@ -9,6 +9,7 @@ import { AppBar, Screen } from '@/components/layout';
 import { Sheet } from '@/components/sheet';
 import { useSnackbar } from '@/components/snackbar';
 import { Text } from '@/components/text';
+import { Toggle } from '@/components/toggle';
 import { useStore } from '@/data/store';
 import { composeMessage, resolveTemplate } from '@/domain/describe';
 import { lastSentIndex, nextStep } from '@/domain/ladder';
@@ -193,13 +194,9 @@ export function SendReminder({ id }: { id: number }) {
           <Text variant="title" style={styles.flex}>
             Include payment details
           </Text>
-          <Switch
-            value={includeDetails}
-            onValueChange={setIncludeDetails}
-            trackColor={{ true: c.gold, false: c.outline }}
-            thumbColor={c.surface}
-            importantForAccessibility="no"
-          />
+          <View importantForAccessibility="no-hide-descendants">
+            <Toggle value={includeDetails} onChange={setIncludeDetails} />
+          </View>
         </Pressable>
       ) : (
         <Button

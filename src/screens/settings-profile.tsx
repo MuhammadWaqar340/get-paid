@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/button';
 import { CurrencyPicker } from '@/components/currency-picker';
 import { TextField } from '@/components/fields';
-import { AppBar, Row, Screen } from '@/components/layout';
+import { AppBar, Group, Row, Screen } from '@/components/layout';
 import { useSnackbar } from '@/components/snackbar';
 import { useStore } from '@/data/store';
 import { currencyName } from '@/domain/currencies';
@@ -42,7 +42,13 @@ export function SettingsProfile() {
         placeholder={name.split(' ')[0] || 'First name'}
         helper="The last line of every reminder."
       />
-      <Row title="Default currency" value={`${currency} · ${currencyName(currency)}`} onPress={() => setPicking(true)} />
+      <Group>
+        <Row
+          title="Default currency"
+          value={`${currency} · ${currencyName(currency)}`}
+          onPress={() => setPicking(true)}
+        />
+      </Group>
       <TextField
         label="Payment details"
         value={details}
