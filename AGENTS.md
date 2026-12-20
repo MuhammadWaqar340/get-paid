@@ -42,10 +42,12 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Get Paid project notes
 
-- Android only. iOS, cloud sync, accounts, bank linking, AI features, invoice generation and messaging APIs are out of scope.
-- $0 budget: no servers, no paid APIs, no ads. Don't sign up for services, publish, or spend money without asking the owner.
+- Android only. iOS, bank linking, AI features, invoice generation and messaging APIs are out of scope.
+- Backend: Supabase (free plan) is the source of truth. Email + password accounts (same flow as the owner's DoseDuck app); data reads and writes go through `src/data/repo.ts`, and the store (`src/data/store.tsx`) caches the last snapshot per account for offline reading. No local database, no backup feature.
+- No paid APIs, no ads. Don't sign up for services, publish, or spend money without asking the owner.
 - Keep copy and sample data global: no specific country or region.
-- Design tokens live in `src/theme.ts` and mirror the Noir & Champagne design system's `tokens.json`. Use tokens, never hard-coded colours or sizes. Garnet (`overdue`) only on chips and figures; gold for accents only.
+- Design tokens live in `src/theme.ts` (Cocoa, Cream & Periwinkle; fonts Cormorant Garamond and Manrope). Use tokens, never hard-coded colours or sizes. `overdue` only on chips and figures; `accent` for accents.
 - Domain logic in `src/domain/` and `src/notifications/plan.ts` is pure and unit-tested (`npm test`). Keep it free of React Native imports.
-- Schema changes: add a new entry to `MIGRATIONS` in `src/data/db.ts`; never edit a shipped one.
+- Schema changes: add a new file in `supabase/migrations/` (never edit an applied one). Every table needs `user_id`, RLS with own-rows policies (`to authenticated`, `WITH CHECK` on update) and explicit grants. Pro status (`profiles.pro_unlocked`) is server-only.
+- Releases: pushes to `main` ship as EAS Updates on the `preview` channel (needs the `EXPO_TOKEN` secret). A new APK is built only when the native fingerprint changes.
 - This environment can't reach api.expo.dev: run `npx expo install` and `npx expo lint` with `EXPO_OFFLINE=1`.
