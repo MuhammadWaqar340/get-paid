@@ -4,7 +4,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { radius } from '@/theme';
 
 /**
- * The design's on/off switch: onyx track with an ivory knob when on (champagne in dark),
+ * The design's on/off switch: primary track with an on-primary knob when on,
  * an outlined sunken track when off. Replaces the system Switch, whose colours don't follow
  * the theme on every Android version.
  */

@@ -35,7 +35,7 @@ export function Button({
     primary: { bg: c.primary, fg: 'onPrimary' },
     outline: { bg: 'transparent', fg: 'ink', border: c.outline },
     quiet: { bg: c.surfaceSunken, fg: 'ink' },
-    ghost: { bg: 'transparent', fg: 'gold' },
+    ghost: { bg: 'transparent', fg: 'accent' },
     danger: { bg: 'transparent', fg: 'overdue', border: c.overdue },
   };
   const v = look[variant];

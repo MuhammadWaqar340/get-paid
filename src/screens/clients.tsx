@@ -87,7 +87,7 @@ export function Clients() {
               <Text variant="amount" numberOfLines={1}>
                 {open.length ? formatTotals(open, '\n') : 'Nothing'}
               </Text>
-              <Text variant="caption" color={late ? 'overdue' : open.length ? 'due' : 'gold'}>
+              <Text variant="caption" color={late ? 'overdue' : open.length ? 'due' : 'accent'}>
                 {late ? `${late} late` : open.length ? 'On track' : 'Paid up'}
               </Text>
             </View>

@@ -167,8 +167,8 @@ export function SendReminder({ id }: { id: number }) {
           value={body}
           onChangeText={setOverride}
           accessibilityLabel="Message"
-          selectionColor={c.gold}
-          cursorColor={c.gold}
+          selectionColor={c.accent}
+          cursorColor={c.accent}
           style={[type.bodyLg, styles.input, { color: c.ink }]}
         />
       </View>
@@ -217,7 +217,7 @@ export function SendReminder({ id }: { id: number }) {
         </Text>
       )}
 
-      <Button label="Copy message instead" variant="ghost" icon={<Icon name="copy" size={20} color={c.gold} />} onPress={copy} style={styles.left} />
+      <Button label="Copy message instead" variant="ghost" icon={<Icon name="copy" size={20} color={c.accent} />} onPress={copy} style={styles.left} />
 
       <Sheet visible={asking} onClose={() => answer(false)} title={`Did the ${stage.name.toLowerCase()} reminder go to ${client.name}?`}>
         <Text variant="body" color="inkMuted">

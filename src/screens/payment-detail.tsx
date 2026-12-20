@@ -43,7 +43,7 @@ export function PaymentDetail({ id }: { id: number }) {
 
   const send = () => router.push({ pathname: '/payment/[id]/send', params: { id: String(p.id) } });
 
-  const timeline: { key: string; label: string; on: LocalDate; future?: boolean; tone?: 'gold' | 'overdue' }[] = [];
+  const timeline: { key: string; label: string; on: LocalDate; future?: boolean; tone?: 'accent' | 'overdue' }[] = [];
   for (const e of events) {
     const stage = stageByKey(store.ladder, e.stage);
     const label =
@@ -56,7 +56,7 @@ export function PaymentDetail({ id }: { id: number }) {
             : e.kind === 'snoozed'
               ? 'Reminders snoozed'
               : 'Marked unpaid';
-    timeline.push({ key: `e${e.id}`, label, on: e.on, tone: e.kind === 'paid' ? 'gold' : undefined });
+    timeline.push({ key: `e${e.id}`, label, on: e.on, tone: e.kind === 'paid' ? 'accent' : undefined });
   }
   timeline.push({ key: 'due', label: 'Due date', on: p.dueDate, future: p.dueDate > today() });
   if (view.next) {
@@ -107,7 +107,7 @@ export function PaymentDetail({ id }: { id: number }) {
           Due {weekdayDate(p.dueDate)} · {CHANNEL_LABEL[p.channel]}
         </Text>
         {p.isSample && (
-          <Text variant="caption" color="gold">
+          <Text variant="caption" color="accent">
             This is a sample. Nothing will be sent to anyone.
           </Text>
         )}
@@ -122,7 +122,7 @@ export function PaymentDetail({ id }: { id: number }) {
       )}
       {view.status !== 'paid' && view.next && !view.next.isReady && (
         <Card style={styles.nextCard}>
-          <Text variant="overline" color="gold">
+          <Text variant="overline" color="accent">
             {view.next.stage.numeral} · {view.next.stage.name}
           </Text>
           <Text variant="title">
@@ -144,7 +144,7 @@ export function PaymentDetail({ id }: { id: number }) {
         <Button
           label="Mark as unpaid"
           variant="ghost"
-          icon={<Icon name="undo" size={20} color={c.gold} />}
+          icon={<Icon name="undo" size={20} color={c.accent} />}
           onPress={async () => {
             await store.markUnpaid(p.id);
             snack('Moved back to the board');
@@ -168,8 +168,8 @@ export function PaymentDetail({ id }: { id: number }) {
                 style={[
                   styles.dot,
                   {
-                    backgroundColor: t.future ? 'transparent' : t.tone === 'gold' ? c.gold : t.tone === 'overdue' ? c.overdue : c.ink,
-                    borderColor: t.tone === 'overdue' ? c.overdue : t.tone === 'gold' ? c.gold : c.outline,
+                    backgroundColor: t.future ? 'transparent' : t.tone === 'accent' ? c.accent : t.tone === 'overdue' ? c.overdue : c.ink,
+                    borderColor: t.tone === 'overdue' ? c.overdue : t.tone === 'accent' ? c.accent : c.outline,
                   },
                 ]}
               />
@@ -298,8 +298,8 @@ function OptionRow({ label, detail, selected, onPress }: { label: string; detail
       label={detail ? `${label} · ${detail}` : label}
       variant="outline"
       onPress={onPress}
-      icon={selected ? <Icon name="check" size={20} color={c.gold} /> : undefined}
-      style={[styles.option, selected && { borderColor: c.gold, backgroundColor: c.goldSoft }]}
+      icon={selected ? <Icon name="check" size={20} color={c.accent} /> : undefined}
+      style={[styles.option, selected && { borderColor: c.accent, backgroundColor: c.accentSoft }]}
     />
   );
 }

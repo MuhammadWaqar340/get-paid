@@ -70,13 +70,13 @@ function CurrencyRow({ code, name, selected, onPress }: { code: string; name: st
       accessibilityLabel={`${code}, ${name}`}
       onPress={onPress}
       style={[styles.row, { borderColor: c.line }]}>
-      <Text variant="label" color="gold" style={styles.code}>
+      <Text variant="label" color="accent" style={styles.code}>
         {code}
       </Text>
       <Text variant="body" style={styles.flex}>
         {name}
       </Text>
-      {selected && <Icon name="check" size={20} color={c.gold} />}
+      {selected && <Icon name="check" size={20} color={c.accent} />}
     </Pressable>
   );
 }

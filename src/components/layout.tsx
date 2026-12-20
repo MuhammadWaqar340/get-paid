@@ -163,8 +163,8 @@ export function Group({ children }: { children: ReactNode }) {
 export function Monogram({ name: label }: { name: string }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.avatar, { borderColor: c.gold }]} importantForAccessibility="no-hide-descendants">
-      <Text variant="title" color="gold" style={styles.monogram}>
+    <View style={[styles.avatar, { borderColor: c.accent }]} importantForAccessibility="no-hide-descendants">
+      <Text variant="title" color="accent" style={styles.monogram}>
         {label.trim().charAt(0).toUpperCase() || '?'}
       </Text>
     </View>

@@ -215,7 +215,7 @@ export function AddPayment({ editId, presetClient }: { editId?: number; presetCl
         error={errors.client}
         right={
           <Pressable accessibilityRole="button" accessibilityLabel="Pick from contacts" hitSlop={8} onPress={fromContacts}>
-            <Icon name="contacts" color={c.gold} />
+            <Icon name="contacts" color={c.accent} />
           </Pressable>
         }
       />
@@ -273,7 +273,7 @@ export function AddPayment({ editId, presetClient }: { editId?: number; presetCl
           options={(Object.keys(CHANNEL_LABEL) as Channel[]).map((ch) => ({
             value: ch,
             label: CHANNEL_LABEL[ch],
-            icon: <Icon name={ch} size={18} color={channel === ch ? c.onGoldSoft : c.ink} />,
+            icon: <Icon name={ch} size={18} color={channel === ch ? c.onAccentSoft : c.ink} />,
           }))}
         />
       </View>

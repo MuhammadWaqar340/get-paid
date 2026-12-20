@@ -28,7 +28,7 @@ export default function Welcome() {
   return (
     <View style={[styles.root, { backgroundColor: c.canvas, paddingTop: insets.top + space[8], paddingBottom: insets.bottom + space[5] }]}>
       <View style={styles.top}>
-        <Text variant="titleLg" color="gold">
+        <Text variant="titleLg" color="accent">
           Get Paid
         </Text>
         <Text variant="overline" color="inkMuted">
@@ -43,10 +43,10 @@ export default function Welcome() {
           Log who owes you in ten seconds. When a payment runs late, Get Paid writes the reminder in your tone, and you
           send it on WhatsApp or email with one tap.
         </Text>
-        <View style={[styles.rule, { backgroundColor: c.gold }]} />
+        <View style={[styles.rule, { backgroundColor: c.accent }]} />
         {POINTS.map((p) => (
           <View key={p.text} style={styles.point}>
-            <Icon name={p.icon} color={c.gold} />
+            <Icon name={p.icon} color={c.accent} />
             <Text variant="body" style={styles.flex}>
               {p.text}
             </Text>

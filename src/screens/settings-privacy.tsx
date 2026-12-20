@@ -30,7 +30,7 @@ export function SettingsPrivacy() {
       </Text>
       {POINTS.map((p) => (
         <View key={p.title} style={styles.row}>
-          <Icon name={p.icon} color={c.gold} />
+          <Icon name={p.icon} color={c.accent} />
           <View style={styles.flex}>
             <Text variant="title">{p.title}</Text>
             <Text variant="body" color="inkMuted">

@@ -40,11 +40,11 @@ export function SettingsReminders() {
   return (
     <Screen header={<AppBar title="Reminders" />}>
       {allowed === false && (
-        <Card style={{ backgroundColor: c.goldSoft, borderColor: c.goldSoft }}>
-          <Text variant="title" color="onGoldSoft">
+        <Card style={{ backgroundColor: c.accentSoft, borderColor: c.accentSoft }}>
+          <Text variant="title" color="onAccentSoft">
             Reminders are switched off
           </Text>
-          <Text variant="body" color="onGoldSoft">
+          <Text variant="body" color="onAccentSoft">
             Android needs your permission before Get Paid can show any reminder.
           </Text>
           <Button
@@ -64,7 +64,7 @@ export function SettingsReminders() {
           title="Reminder time"
           value={`${time} · between 7:00 and 21:00`}
           onPress={changeTime}
-          icon={<Icon name="snooze" color={c.gold} />}
+          icon={<Icon name="snooze" color={c.accent} />}
         />
       </Group>
       <Text variant="caption" color="inkSubtle">

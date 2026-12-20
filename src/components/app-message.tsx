@@ -42,7 +42,7 @@ export function AppMessage({
 
   return (
     <View style={[styles.root, { backgroundColor: c.canvas }]} accessibilityLiveRegion="polite">
-      {busy && <ActivityIndicator color={c.gold} size="large" />}
+      {busy && <ActivityIndicator color={c.accent} size="large" />}
       <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">
         {title}
       </Text>

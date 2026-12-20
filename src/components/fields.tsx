@@ -7,7 +7,7 @@ import { fonts, radius, space, type } from '@/theme';
 import { Icon } from './icons';
 import { Text } from './text';
 
-/** The browser preview draws its own focus outline over the field's gold border. */
+/** The browser preview draws its own focus outline over the field's accent border. */
 const noWebOutline = Platform.select<TextStyle>({
   web: { outlineStyle: 'none' } as unknown as TextStyle,
   default: {},
@@ -23,7 +23,7 @@ interface FieldProps extends TextInputProps {
   right?: ReactNode;
 }
 
-/** Labelled text field: overline label, outline border, gold focus ring. */
+/** Labelled text field: overline label, outline border, accent focus ring. */
 export function TextField({ ref, label, helper, error, right, style, multiline, ...rest }: FieldProps) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -37,7 +37,7 @@ export function TextField({ ref, label, helper, error, right, style, multiline, 
           styles.box,
           {
             backgroundColor: c.surface,
-            borderColor: error ? c.overdue : focused ? c.gold : c.outline,
+            borderColor: error ? c.overdue : focused ? c.accent : c.outline,
           },
           multiline && styles.multiline,
         ]}>
@@ -45,8 +45,8 @@ export function TextField({ ref, label, helper, error, right, style, multiline, 
           ref={ref}
           accessibilityLabel={label}
           placeholderTextColor={c.inkSubtle}
-          selectionColor={c.gold}
-          cursorColor={c.gold}
+          selectionColor={c.accent}
+          cursorColor={c.accent}
           multiline={multiline}
           onFocus={(e) => {
             setFocused(true);
@@ -94,11 +94,11 @@ export function AmountField({
         accessibilityLabel={`Currency ${currency}. Change currency`}
         onPress={onCurrencyPress}
         hitSlop={8}
-        style={({ pressed }) => [styles.currency, { backgroundColor: c.goldSoft }, pressed && { opacity: 0.8 }]}>
-        <Text variant="label" color="gold" style={styles.currencyText}>
+        style={({ pressed }) => [styles.currency, { backgroundColor: c.accentSoft }, pressed && { opacity: 0.8 }]}>
+        <Text variant="label" color="accent" style={styles.currencyText}>
           {currency}
         </Text>
-        <Icon name="chevronDown" size={16} color={c.gold} />
+        <Icon name="chevronDown" size={16} color={c.accent} />
       </Pressable>
       <TextInput
         ref={ref}
@@ -109,8 +109,8 @@ export function AmountField({
         placeholder="0"
         accessibilityLabel="Amount"
         placeholderTextColor={c.inkSubtle}
-        selectionColor={c.gold}
-        cursorColor={c.gold}
+        selectionColor={c.accent}
+        cursorColor={c.accent}
         style={[type.amountXl, styles.amountInput, { color: c.ink }, noWebOutline]}
       />
     </View>

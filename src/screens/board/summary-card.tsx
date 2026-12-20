@@ -7,7 +7,7 @@ import { radius, shadow, space } from '@/theme';
 
 type Amounts = { amountMinor: number; currency: string }[];
 
-/** The onyx summary card: always hero, with gold figures, in both themes. */
+/** The summary card: always the hero colour, with accent figures, in both themes. */
 export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
   owed: Amounts;
   overdue: Amounts;
@@ -25,17 +25,17 @@ export function SummaryCard({ owed, overdue, paidThisMonth, monthLabel }: {
       accessible
       accessibilityLabel={`Owed to you: ${line(owed)}. Overdue: ${line(overdue)}. Paid in ${monthLabel}: ${line(paidThisMonth)}.`}
       style={[styles.card, { backgroundColor: c.hero }, shadow('raised', name)]}>
-      <Text style={[styles.mono, { color: c.heroGold }]} importantForAccessibility="no">
+      <Text style={[styles.mono, { color: c.heroAccent }]} importantForAccessibility="no">
         G
       </Text>
       <Text variant="overline" color="heroMuted">
         Owed to you
       </Text>
-      <Text variant="amountXl" color="heroGold" style={styles.big} adjustsFontSizeToFit numberOfLines={1}>
+      <Text variant="amountXl" color="heroAccent" style={styles.big} adjustsFontSizeToFit numberOfLines={1}>
         {first ? formatMoney(first.amountMinor, first.currency) : 'Nothing'}
       </Text>
       {rest.length > 0 && (
-        <Text variant="label" color="heroGold" style={styles.sub}>
+        <Text variant="label" color="heroAccent" style={styles.sub}>
           and {rest.map((t) => formatMoney(t.amountMinor, t.currency)).join(' and ')}
         </Text>
       )}

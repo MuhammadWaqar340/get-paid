@@ -109,7 +109,7 @@ export function ClientProfile({ id }: { id: number }) {
       <Button
         label={`Add a payment for ${client.name}`}
         variant="ghost"
-        icon={<Icon name="add" size={20} color={c.gold} />}
+        icon={<Icon name="add" size={20} color={c.accent} />}
         onPress={() => router.push({ pathname: '/add', params: { client: client.name } })}
         style={styles.left}
       />
@@ -138,17 +138,17 @@ export function ClientProfile({ id }: { id: number }) {
           )}
         </>
       ) : (
-        <Card style={[styles.teaser, { backgroundColor: c.goldSoft, borderColor: c.goldSoft }]}>
+        <Card style={[styles.teaser, { backgroundColor: c.accentSoft, borderColor: c.accentSoft }]}>
           <View style={styles.proTag}>
-            <Icon name="pro" size={18} color={c.gold} />
-            <Text variant="overline" color="gold">
+            <Icon name="pro" size={18} color={c.accent} />
+            <Text variant="overline" color="accent">
               Pro
             </Text>
           </View>
-          <Text variant="title" color="onGoldSoft">
+          <Text variant="title" color="onAccentSoft">
             How does {client.name} pay?
           </Text>
-          <Text variant="body" color="onGoldSoft">
+          <Text variant="body" color="onAccentSoft">
             See average days late, on-time rate and the longest wait.
           </Text>
           <Button label="Unlock client history" variant="outline" onPress={() => router.push('/pro')} />
@@ -232,7 +232,7 @@ function HistoryBlock({ history, paid, clientName }: {
               <View
                 style={[
                   styles.bar,
-                  { height: Math.max(4, (lates[i] / max) * 96), backgroundColor: lates[i] === 0 ? c.gold : c.outline },
+                  { height: Math.max(4, (lates[i] / max) * 96), backgroundColor: lates[i] === 0 ? c.accent : c.outline },
                 ]}
               />
               <Text variant="caption" color="inkSubtle">
@@ -254,7 +254,7 @@ function HistoryBlock({ history, paid, clientName }: {
             </View>
             <View style={styles.right}>
               <Text variant="amount">{formatMoney(p.amountMinor, p.currency)}</Text>
-              <Text variant="caption" color={late ? 'inkMuted' : 'gold'}>
+              <Text variant="caption" color={late ? 'inkMuted' : 'accent'}>
                 {late ? `${late} days late` : 'On time'}
               </Text>
             </View>

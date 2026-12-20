@@ -141,7 +141,7 @@ export function Board() {
                     placeholder="Search by client"
                     accessibilityLabel="Search by client"
                     placeholderTextColor={c.inkSubtle}
-                    selectionColor={c.gold}
+                    selectionColor={c.accent}
                     style={[type.bodyLg, styles.flex, { color: c.ink }]}
                   />
                 </View>
@@ -181,7 +181,7 @@ export function Board() {
                 accessibilityRole="button"
                 onPress={() => setTab('overdue')}
                 style={[styles.today, { backgroundColor: c.surface, borderColor: c.line }]}>
-                <Icon name="bell" size={20} color={c.gold} />
+                <Icon name="bell" size={20} color={c.accent} />
                 <Text variant="label" color="ink" style={styles.flex} numberOfLines={2}>
                   {readyToday.length} {readyToday.length === 1 ? 'reminder' : 'reminders'} ready today
                   <Text variant="body" color="inkMuted">
@@ -209,7 +209,7 @@ export function Board() {
                     accessibilityState={{ selected }}
                     accessibilityLabel={`${label}, ${count}`}
                     onPress={() => setTab(key)}
-                    style={[styles.tab, { borderBottomColor: selected ? c.gold : 'transparent' }]}>
+                    style={[styles.tab, { borderBottomColor: selected ? c.accent : 'transparent' }]}>
                     <Text variant="label" color={selected ? 'ink' : 'inkSubtle'}>
                       {label}
                     </Text>
@@ -277,7 +277,7 @@ function PaidList({ rows, store, onOpen }: { rows: Row[]; store: ReturnType<type
             <Text variant="overline" color="inkMuted" accessibilityRole="header">
               {monthName(`${month}-01`)}
             </Text>
-            <Text variant="caption" color="gold">
+            <Text variant="caption" color="accent">
               {formatTotals(items.map((r) => r.p), ' and ')} received
             </Text>
           </View>
@@ -312,8 +312,8 @@ function EmptyTab({ tab, allPaid, name, filtering, onAdd, onSeePaid }: {
   if (allPaid && tab !== 'paid') {
     return (
       <View style={styles.empty}>
-        <View style={[styles.seal, { backgroundColor: c.goldSoft }]}>
-          <Icon name="paid" size={36} color={c.gold} />
+        <View style={[styles.seal, { backgroundColor: c.accentSoft }]}>
+          <Icon name="paid" size={36} color={c.accent} />
         </View>
         <Text variant="display" style={styles.center}>
           All paid up

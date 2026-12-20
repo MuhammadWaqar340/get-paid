@@ -115,9 +115,9 @@ export function PaymentCard({ payment: p, client, view, reliability, onPress, on
       overshootRight={false}
       renderLeftActions={() =>
         onMarkPaid ? (
-          <View style={[styles.action, styles.actionLeft, { backgroundColor: c.goldSoft }]}>
-            <Icon name="paid" color={c.gold} />
-            <Text variant="label" color="gold">
+          <View style={[styles.action, styles.actionLeft, { backgroundColor: c.accentSoft }]}>
+            <Icon name="paid" color={c.accent} />
+            <Text variant="label" color="accent">
               Mark paid
             </Text>
           </View>

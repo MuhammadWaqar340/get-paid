@@ -40,8 +40,8 @@ export function ChoiceChips<T extends string>({
         style={[
           styles.chip,
           {
-            backgroundColor: selected ? c.goldSoft : c.surface,
-            borderColor: selected ? c.gold : c.line,
+            backgroundColor: selected ? c.accentSoft : c.surface,
+            borderColor: selected ? c.accent : c.line,
           },
         ]}>
         {o.icon}
@@ -80,7 +80,7 @@ export function StatusChip({ status, label }: { status: Status; label: string })
       fg: 'overdue' as const,
       icon: 'overdue' as const,
     },
-    paid: { bg: c.goldSoft, fg: 'gold' as const, icon: 'paid' as const },
+    paid: { bg: c.accentSoft, fg: 'accent' as const, icon: 'paid' as const },
   }[status];
   return (
     <View style={[styles.status, { backgroundColor: look.bg }]}>

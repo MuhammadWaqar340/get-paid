@@ -11,12 +11,12 @@ const font = opentype.loadSync(
   path.join(project, 'node_modules/@expo-google-fonts/cormorant-garamond/600SemiBold/CormorantGaramond_600SemiBold.ttf'),
 );
 
-const ONYX = '#141210';
-const ONYX_DEEP = '#0B0A09';
-const ONYX_LIFT = '#221E19';
-const IVORY = '#F4EFE7';
-const GOLD = '#D8BC8A';
-const GOLD_DEEP = '#7A5C2B';
+const COCOA = '#3B2418';
+const COCOA_DEEP = '#24150D';
+const COCOA_LIFT = '#4E3121';
+const CREAM = '#F2EBDA';
+const PERIWINKLE = '#BEC5FF';
+const PERIWINKLE_DEEP = '#4B56A6';
 const S = 1024;
 
 // The serif "G", outlined, centred optically on (cx, cy) with a cap height of `cap`.
@@ -28,8 +28,8 @@ function glyphG(cx, cy, cap) {
   return font.getPath('G', x, y, size).toPathData(2);
 }
 
-// The mark: a fine champagne ring (a coin, settled) around an ivory serif G,
-// with a small gold diamond at the top of the ring as the single accent.
+// The mark: a fine periwinkle ring (a coin, settled) around a cream serif G,
+// with a small periwinkle diamond at the top of the ring as the single accent.
 function mark({ cx = S / 2, cy = S / 2, r, letter, ring, accent = ring }) {
   const w = r * 0.032;
   const d = r * 0.075;
@@ -44,9 +44,9 @@ function mark({ cx = S / 2, cy = S / 2, r, letter, ring, accent = ring }) {
 const background = `
   <defs>
     <radialGradient id="bg" cx="50%" cy="42%" r="70%">
-      <stop offset="0" stop-color="${ONYX_LIFT}"/>
-      <stop offset="0.55" stop-color="${ONYX}"/>
-      <stop offset="1" stop-color="${ONYX_DEEP}"/>
+      <stop offset="0" stop-color="${COCOA_LIFT}"/>
+      <stop offset="0.55" stop-color="${COCOA}"/>
+      <stop offset="1" stop-color="${COCOA_DEEP}"/>
     </radialGradient>
   </defs>
   <rect width="${S}" height="${S}" fill="url(#bg)"/>`;
@@ -57,12 +57,12 @@ const svg = (body) =>
 // Adaptive icons: Android shows the middle 66% (a 676 px circle on 1024), so the
 // ring stays inside r = 300 including the diamond.
 const files = {
-  'icon': svg(background + mark({ r: 340, letter: IVORY, ring: GOLD })),
+  'icon': svg(background + mark({ r: 340, letter: CREAM, ring: PERIWINKLE })),
   'android-icon-background': svg(background),
-  'android-icon-foreground': svg(mark({ r: 262, letter: IVORY, ring: GOLD })),
+  'android-icon-foreground': svg(mark({ r: 262, letter: CREAM, ring: PERIWINKLE })),
   'android-icon-monochrome': svg(mark({ r: 262, letter: '#FFFFFF', ring: '#FFFFFF' })),
-  'splash-icon': svg(mark({ r: 440, letter: ONYX, ring: GOLD_DEEP })),
-  'splash-icon-dark': svg(mark({ r: 440, letter: IVORY, ring: GOLD })),
+  'splash-icon': svg(mark({ r: 440, letter: COCOA, ring: PERIWINKLE_DEEP })),
+  'splash-icon-dark': svg(mark({ r: 440, letter: CREAM, ring: PERIWINKLE })),
 };
 
 (async () => {

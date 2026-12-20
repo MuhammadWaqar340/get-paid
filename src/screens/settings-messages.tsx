@@ -51,14 +51,14 @@ export function SettingsMessages() {
           <>
             <Stepper numeral="IV" name="Last word" days={extra} onChange={(d) => setLadder({ extra: d })} />
             <Pressable accessibilityRole="button" onPress={() => setLadder({ extra: null })}>
-              <Text variant="label" color="gold">
+              <Text variant="label" color="accent">
                 Remove the fourth stage
               </Text>
             </Pressable>
           </>
         ) : (
           <Pressable accessibilityRole="button" onPress={() => setLadder({ extra: final + 7 })}>
-            <Text variant="label" color="gold">
+            <Text variant="label" color="accent">
               Add a fourth stage
             </Text>
           </Pressable>
@@ -71,9 +71,9 @@ export function SettingsMessages() {
           value="Rewrite stages, add a fourth, sets per client"
           right={
             settings.proUnlocked ? undefined : (
-              <View style={[styles.proTag, { backgroundColor: c.goldSoft }]}>
-                <Icon name="pro" size={16} color={c.gold} />
-                <Text variant="caption" color="gold">
+              <View style={[styles.proTag, { backgroundColor: c.accentSoft }]}>
+                <Icon name="pro" size={16} color={c.accent} />
+                <Text variant="caption" color="accent">
                   Pro
                 </Text>
               </View>

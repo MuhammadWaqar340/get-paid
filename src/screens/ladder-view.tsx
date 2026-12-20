@@ -48,7 +48,7 @@ export function LadderView({ id }: { id: number }) {
               ? 'Ready now'
               : `From ${shortDate(isNext ? next.readyOn : addDays(p.dueDate, stage.offsetDays))}`;
         const tint =
-          stage.key === 'friendly' ? c.dueSoft : stage.key === 'firm' ? c.goldSoft : c.overdueSoft;
+          stage.key === 'friendly' ? c.dueSoft : stage.key === 'firm' ? c.accentSoft : c.overdueSoft;
         const message = composeMessage({
           payment: p,
           client,
@@ -61,14 +61,14 @@ export function LadderView({ id }: { id: number }) {
         return (
           <View
             key={stage.key}
-            style={[styles.card, { backgroundColor: c.surface, borderColor: isNext && next.isReady ? c.gold : c.line }]}>
+            style={[styles.card, { backgroundColor: c.surface, borderColor: isNext && next.isReady ? c.accent : c.line }]}>
             <View style={styles.row}>
               <View style={[styles.tag, { backgroundColor: tint }]}>
                 <Text variant="overline">
                   {stage.numeral} · {stage.name}
                 </Text>
               </View>
-              <Text variant="caption" color={isNext && next.isReady ? 'gold' : 'inkMuted'}>
+              <Text variant="caption" color={isNext && next.isReady ? 'accent' : 'inkMuted'}>
                 {state}
               </Text>
             </View>

@@ -63,7 +63,7 @@ export default function Setup() {
             Step {step + 1} of 3
           </Text>
           <Pressable accessibilityRole="button" onPress={next} hitSlop={8} style={styles.skip}>
-            <Text variant="label" color="gold">
+            <Text variant="label" color="accent">
               Skip
             </Text>
           </Pressable>
@@ -72,7 +72,7 @@ export default function Setup() {
       footer={<Button label={step < 2 ? 'Continue' : 'Finish setup'} onPress={next} />}>
       <View style={styles.progress}>
         {[0, 1, 2].map((i) => (
-          <View key={i} style={[styles.bar, { backgroundColor: i <= step ? c.gold : c.line }]} />
+          <View key={i} style={[styles.bar, { backgroundColor: i <= step ? c.accent : c.line }]} />
         ))}
       </View>
 
@@ -145,15 +145,15 @@ export default function Setup() {
                   onPress={() => setTone(t)}
                   style={[
                     styles.tone,
-                    { borderColor: selected ? c.gold : c.line, backgroundColor: selected ? c.goldSoft : c.surface, borderWidth: selected ? 2 : 1 },
+                    { borderColor: selected ? c.accent : c.line, backgroundColor: selected ? c.accentSoft : c.surface, borderWidth: selected ? 2 : 1 },
                   ]}>
-                  <Text variant="title" color={selected ? 'onGoldSoft' : 'ink'}>
+                  <Text variant="title" color={selected ? 'onAccentSoft' : 'ink'}>
                     {TONE_INFO[t].label}
                   </Text>
-                  <Text variant="body" color={selected ? 'onGoldSoft' : 'inkMuted'}>
+                  <Text variant="body" color={selected ? 'onAccentSoft' : 'inkMuted'}>
                     {TONE_INFO[t].blurb}
                   </Text>
-                  <Text variant="caption" color={selected ? 'onGoldSoft' : 'inkSubtle'}>
+                  <Text variant="caption" color={selected ? 'onAccentSoft' : 'inkSubtle'}>
                     {TONE_INFO[t].sample}
                   </Text>
                 </Pressable>

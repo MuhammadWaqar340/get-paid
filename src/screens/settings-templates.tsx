@@ -133,7 +133,7 @@ function TemplateEditor({ setId, onDone }: { setId: number | null; onDone: () =>
           selection={selection}
           onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
           accessibilityLabel="Template message"
-          selectionColor={c.gold}
+          selectionColor={c.accent}
           style={[type.bodyLg, styles.input, { color: c.ink }]}
         />
       </View>
@@ -148,7 +148,7 @@ function TemplateEditor({ setId, onDone }: { setId: number | null; onDone: () =>
             accessibilityLabel={`Insert ${p}`}
             onPress={() => insert(p)}
             style={[styles.token, { borderColor: c.outline }]}>
-            <Text variant="label" color="gold">
+            <Text variant="label" color="accent">
               {p}
             </Text>
           </Pressable>

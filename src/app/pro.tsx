@@ -60,8 +60,8 @@ export default function Pro() {
   if (unlocked) {
     return (
       <Screen header={<AppBar />} footer={<Button label="Done" onPress={() => router.back()} />}>
-        <View style={[styles.seal, { backgroundColor: c.goldSoft }]}>
-          <Icon name="pro" size={36} color={c.gold} />
+        <View style={[styles.seal, { backgroundColor: c.accentSoft }]}>
+          <Icon name="pro" size={36} color={c.accent} />
         </View>
         <Text variant="display" accessibilityRole="header">
           Welcome to Pro
@@ -95,8 +95,8 @@ export default function Pro() {
         </>
       }>
       <View style={styles.tag}>
-        <Icon name="pro" size={20} color={c.gold} />
-        <Text variant="overline" color="gold">
+        <Icon name="pro" size={20} color={c.accent} />
+        <Text variant="overline" color="accent">
           Get Paid Pro
         </Text>
       </View>
@@ -108,10 +108,10 @@ export default function Pro() {
           You’ve reached {FREE_ACTIVE_CLIENT_LIMIT} active clients. Pro removes the limit, once and for good.
         </Text>
       )}
-      <View style={[styles.rule, { backgroundColor: c.gold }]} />
+      <View style={[styles.rule, { backgroundColor: c.accent }]} />
       {points.map((p) => (
         <View key={p.title} style={styles.point}>
-          <Icon name={p.icon} color={c.gold} />
+          <Icon name={p.icon} color={c.accent} />
           <View style={styles.flex}>
             <Text variant="title">{p.title}</Text>
             <Text variant="body" color="inkMuted">

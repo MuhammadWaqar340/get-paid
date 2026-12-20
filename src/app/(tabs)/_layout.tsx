@@ -57,7 +57,7 @@ function TabBar({ state, navigateToTab }: TabBarProps) {
             <Text variant="caption" color={focused ? 'ink' : 'inkSubtle'} style={styles.label}>
               {tab.label}
             </Text>
-            <View style={[styles.dot, { backgroundColor: focused ? c.gold : 'transparent' }]} />
+            <View style={[styles.dot, { backgroundColor: focused ? c.accent : 'transparent' }]} />
           </Pressable>
         );
       })}

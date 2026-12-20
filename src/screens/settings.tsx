@@ -30,7 +30,7 @@ export function SettingsScreen() {
       </View>
 
       <Card style={[styles.pro, { backgroundColor: c.hero, borderColor: c.hero }]}>
-        <Icon name="pro" color={c.heroGold} />
+        <Icon name="pro" color={c.heroAccent} />
         <View style={styles.flex}>
           <Text variant="title" color="onHero">
             Get Paid Pro
@@ -45,8 +45,8 @@ export function SettingsScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/pro')}
-            style={({ pressed }) => [styles.unlock, { borderColor: c.heroGold }, pressed && { opacity: 0.8 }]}>
-            <Text variant="label" color="heroGold">
+            style={({ pressed }) => [styles.unlock, { borderColor: c.heroAccent }, pressed && { opacity: 0.8 }]}>
+            <Text variant="label" color="heroAccent">
               Unlock
             </Text>
           </Pressable>
@@ -55,7 +55,7 @@ export function SettingsScreen() {
 
       <Group>
         <Row
-          icon={<Icon name="user" color={c.gold} />}
+          icon={<Icon name="user" color={c.accent} />}
           title="Profile and payment details"
           value={
             settings.name
@@ -65,13 +65,13 @@ export function SettingsScreen() {
           onPress={() => router.push('/settings/profile')}
         />
         <Row
-          icon={<Icon name="send" color={c.gold} />}
+          icon={<Icon name="send" color={c.accent} />}
           title="Messages and timing"
           value={`${TONE_INFO[settings.tone].label} tone · firm at ${settings.ladder.firm} days, final at ${settings.ladder.final}`}
           onPress={() => router.push('/settings/messages')}
         />
         <Row
-          icon={<Icon name="bell" color={c.gold} />}
+          icon={<Icon name="bell" color={c.accent} />}
           title="Reminders"
           value={settings.dailyDigest ? `Daily summary at ${time}` : `Notes at ${time}`}
           onPress={() => router.push('/settings/reminders')}
@@ -92,7 +92,7 @@ export function SettingsScreen() {
 
       <Group>
         <Row
-          icon={<Icon name="backup" color={c.gold} />}
+          icon={<Icon name="backup" color={c.accent} />}
           title="Backup and restore"
           value={
             settings.lastBackupAt ? `Last backup ${shortDate(settings.lastBackupAt.slice(0, 10))}` : 'No backup yet'
@@ -100,7 +100,7 @@ export function SettingsScreen() {
           onPress={() => router.push('/settings/backup')}
         />
         <Row
-          icon={<Icon name="privacy" color={c.gold} />}
+          icon={<Icon name="privacy" color={c.accent} />}
           title="Privacy"
           value="Your data stays on this phone"
           onPress={() => router.push('/settings/privacy')}

@@ -72,7 +72,7 @@ function SnackView({ snack, onDone }: { snack: Snack; onDone: () => void }) {
               onDone();
             }}
             style={styles.action}>
-            <Text variant="label" color="heroGold">
+            <Text variant="label" color="heroAccent">
               {snack.actionLabel}
             </Text>
           </Pressable>

@@ -7,10 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "getpaid",
     "userInterfaceStyle": "automatic",
+    "primaryColor": "#3B2418",
     "android": {
       "package": "com.getpaid.app",
       "adaptiveIcon": {
-        "backgroundColor": "#141210",
+        "backgroundColor": "#3B2418",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,11 +32,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F6F3EE",
+          "backgroundColor": "#F2EBDA",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#0D0C0B",
+            "backgroundColor": "#2B1A11",
             "image": "./assets/images/splash-icon-dark.png"
           }
         }
@@ -47,7 +48,7 @@
       [
         "expo-notifications",
         {
-          "color": "#7A5C2B"
+          "color": "#4B56A6"
         }
       ],
       [
@@ -56,7 +57,18 @@
           "contactsPermission": "Get Paid uses your contacts only when you pick one, to fill in a client's number or email."
         }
       ],
-      "expo-font"
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/cormorant-garamond/600SemiBold/CormorantGaramond_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
