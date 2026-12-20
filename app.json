@@ -41,7 +41,6 @@
           }
         }
       ],
-      "expo-sqlite",
       "expo-localization",
       "expo-sharing",
       "@react-native-community/datetimepicker",

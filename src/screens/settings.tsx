@@ -6,8 +6,8 @@ import { ChoiceChips } from '@/components/chips';
 import { Icon } from '@/components/icons';
 import { Card, Group, Row, Screen, SectionLabel } from '@/components/layout';
 import { Text } from '@/components/text';
+import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
-import { shortDate } from '@/domain/dates';
 import { activeClientIds } from '@/domain/history';
 import { TONE_INFO } from '@/domain/templates';
 import { FREE_ACTIVE_CLIENT_LIMIT, type ThemePref } from '@/domain/types';
@@ -16,6 +16,7 @@ import { radius, space } from '@/theme';
 
 export function SettingsScreen() {
   const store = useStore();
+  const { session } = useAuth();
   const { settings } = store;
   const { c } = useTheme();
   const active = activeClientIds(store.payments).size;
@@ -37,7 +38,7 @@ export function SettingsScreen() {
           </Text>
           <Text variant="caption" color="heroMuted">
             {settings.proUnlocked
-              ? 'Unlocked on this phone. Thank you.'
+              ? 'Unlocked on your account. Thank you.'
               : `Free plan · ${active} of ${FREE_ACTIVE_CLIENT_LIMIT} clients`}
           </Text>
         </View>
@@ -92,17 +93,15 @@ export function SettingsScreen() {
 
       <Group>
         <Row
-          icon={<Icon name="backup" color={c.accent} />}
-          title="Backup and restore"
-          value={
-            settings.lastBackupAt ? `Last backup ${shortDate(settings.lastBackupAt.slice(0, 10))}` : 'No backup yet'
-          }
-          onPress={() => router.push('/settings/backup')}
+          icon={<Icon name="account" color={c.accent} />}
+          title="Account"
+          value={session?.user.email ?? ''}
+          onPress={() => router.push('/settings/account')}
         />
         <Row
           icon={<Icon name="privacy" color={c.accent} />}
           title="Privacy"
-          value="Your data stays on this phone"
+          value="Private to your account"
           onPress={() => router.push('/settings/privacy')}
         />
       </Group>

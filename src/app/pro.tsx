@@ -67,8 +67,8 @@ export default function Pro() {
           Welcome to Pro
         </Text>
         <Text variant="bodyLg" color="inkMuted">
-          Unlimited clients, your own templates and client history are unlocked on this phone. Moving phones? Restore it
-          from this screen.
+          Unlimited clients, your own templates and client history are unlocked on your account, on any phone you sign
+          in to.
         </Text>
         {client ? (
           <Button

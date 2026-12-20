@@ -121,7 +121,7 @@ export default function Setup() {
             onChangeText={setDetails}
             multiline
             placeholder={PAYMENT_DETAILS_PLACEHOLDER}
-            helper="Saved only on this phone. Added to messages when you choose."
+            helper="Saved to your account. Added to messages when you choose."
           />
         </>
       )}

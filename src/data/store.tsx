@@ -1,11 +1,11 @@
-import { useSQLiteContext } from 'expo-sqlite';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { addDays, today } from '@/domain/dates';
 import { buildLadder } from '@/domain/ladder';
 import { toMinor } from '@/domain/money';
-import type { Channel, Client, Payment, PaymentEvent, Settings, Stage, StageKey } from '@/domain/types';
+import { DEFAULT_SETTINGS, type Channel, type Client, type Payment, type PaymentEvent, type Settings, type Stage, type StageKey } from '@/domain/types';
 import { rescheduleAll } from '@/notifications/scheduler';
 
 import * as repo from './repo';
@@ -49,53 +49,106 @@ interface Store extends Snapshot {
   saveTemplateSet: (set: { id: number | null; name: string; bodies: Partial<Record<StageKey, string>> }) => Promise<number>;
   deleteTemplateSet: (id: number) => Promise<void>;
   reload: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
+
+/** Writes that fail are reported here as well as thrown, so the app can show them. */
+type ErrorListener = (message: string) => void;
+const errorListeners = new Set<ErrorListener>();
+export function onStoreError(listener: ErrorListener): () => void {
+  errorListeners.add(listener);
+  return () => errorListeners.delete(listener);
+}
+const report = (e: unknown) => {
+  const message = e instanceof Error ? e.message : String(e);
+  errorListeners.forEach((l) => l(message));
+};
+
+/** The last snapshot per account, so the app opens instantly and reads offline. */
+const cacheKey = (userId: string) => `getpaid:snapshot:${userId}`;
+async function readCache(userId: string): Promise<Snapshot | null> {
+  try {
+    const raw = await AsyncStorage.getItem(cacheKey(userId));
+    return raw ? (JSON.parse(raw) as Snapshot) : null;
+  } catch {
+    return null;
+  }
+}
+const writeCache = (userId: string, snap: Snapshot) =>
+  AsyncStorage.setItem(cacheKey(userId), JSON.stringify(snap)).catch(() => {});
+export const clearCache = (userId: string) => AsyncStorage.removeItem(cacheKey(userId)).catch(() => {});
 
 const StoreContext = createContext<Store | null>(null);
 
-const EMPTY: Snapshot = {
+export const EMPTY: Snapshot = {
   clients: [],
   payments: [],
   events: [],
-  settings: {} as Settings,
+  settings: DEFAULT_SETTINGS,
   templates: [],
 };
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const db = useSQLiteContext();
+/**
+ * The signed-in user's data, loaded from Supabase (the source of truth). With no user
+ * (signed out) it's empty and ready. Mount it with key={userId} so accounts never mix.
+ */
+export function StoreProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
   const [snap, setSnap] = useState<Snapshot>(EMPTY);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(userId == null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const snapRef = useRef(snap);
+  const hasData = useRef(false);
 
-  const reload = useCallback(async () => {
-    const next = await repo.loadSnapshot(db);
+  const apply = useCallback((next: Snapshot) => {
     snapRef.current = next;
+    hasData.current = true;
     setSnap(next);
     setReady(true);
     setLoadError(null);
-    return next;
-  }, [db]);
+  }, []);
 
-  /** First load and app-resume reloads: on failure, show an error instead of a blank screen. */
+  const reload = useCallback(async () => {
+    if (!userId) return EMPTY;
+    const next = await repo.loadSnapshot();
+    apply(next);
+    writeCache(userId, next);
+    return next;
+  }, [userId, apply]);
+
+  /**
+   * First load and app-resume reloads. With cached data on screen a failed refresh
+   * (usually offline) keeps the cache; with nothing to show, it shows the error.
+   */
   const load = useCallback(() => {
     reload()
       .then((s) => rescheduleAll(s).catch(() => {}))
-      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => {
+        if (!hasData.current) setLoadError(e instanceof Error ? e.message : String(e));
+      });
   }, [reload]);
 
   /** Every write goes through here: write, reload, then refresh reminders. */
   const mutate = useCallback(
     async <T,>(fn: () => Promise<T>): Promise<T> => {
-      const result = await fn();
-      const next = await reload();
-      rescheduleAll(next).catch(() => {});
-      return result;
+      try {
+        const result = await fn();
+        const next = await reload();
+        rescheduleAll(next).catch(() => {});
+        return result;
+      } catch (e) {
+        report(e);
+        throw e;
+      }
     },
     [reload],
   );
 
   useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    readCache(userId).then((cached) => {
+      if (live && cached && !hasData.current) apply(cached);
+    });
     // reload() only sets state after its await, so this doesn't render synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
@@ -103,8 +156,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') load();
     });
-    return () => sub.remove();
-  }, [load]);
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, [userId, load, apply]);
 
   const store = useMemo<Store>(() => {
     const ladder = snap.settings.ladder ? buildLadder(snap.settings) : [];
@@ -118,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
 
     const resolveClient = async (input: NewPaymentInput) =>
-      repo.upsertClientByName(db, {
+      repo.upsertClientByName({
         name: input.clientName,
         phone: input.clientPhone || null,
         email: input.clientEmail || null,
@@ -136,7 +192,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     const rememberCurrency = (currency: string) => {
       const recent = [currency, ...(snapRef.current.settings.recentCurrencies ?? []).filter((c) => c !== currency)];
-      return repo.saveSettings(db, { recentCurrencies: recent.slice(0, 4) });
+      return repo.saveSettings(snapRef.current.settings, { recentCurrencies: recent.slice(0, 4) });
     };
 
     return {
@@ -151,33 +207,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       paymentsForClient: (id) => snap.payments.filter((p) => p.clientId === id),
       templateSetById: (id) => (id == null ? undefined : snap.templates.find((t) => t.id === id)),
 
-      updateSettings: (patch) => mutate(() => repo.saveSettings(db, patch)),
+      updateSettings: (patch) => mutate(() => repo.saveSettings(snapRef.current.settings, patch)),
       addPayment: (input) =>
         mutate(async () => {
           const clientId = await resolveClient(input);
-          const id = await repo.addPayment(db, toRepo(clientId, input));
+          const id = await repo.addPayment(toRepo(clientId, input));
           await rememberCurrency(input.currency);
           return id;
         }),
       editPayment: (id, input) =>
         mutate(async () => {
           const clientId = await resolveClient(input);
-          await repo.updatePayment(db, id, toRepo(clientId, input));
+          await repo.updatePayment(id, toRepo(clientId, input));
           await rememberCurrency(input.currency);
         }),
-      markPaid: (id, paidOn = today()) => mutate(() => repo.markPaid(db, id, paidOn)),
-      markUnpaid: (id) => mutate(() => repo.markUnpaid(db, id)),
-      logReminder: (id, stage, channel) => mutate(() => repo.addEvent(db, id, 'reminder_sent', stage, channel)),
-      undoReminder: (eventId) => mutate(() => repo.deleteEvent(db, eventId)),
-      snooze: (id, until) => mutate(() => repo.snooze(db, id, until)),
-      deletePayment: (id) => mutate(() => repo.softDeletePayment(db, id)),
-      restorePayment: (id) => mutate(() => repo.restorePayment(db, id)),
-      updateClient: (id, patch) => mutate(() => repo.updateClient(db, id, patch)),
+      markPaid: (id, paidOn = today()) => mutate(() => repo.markPaid(id, paidOn)),
+      markUnpaid: (id) => mutate(() => repo.markUnpaid(id)),
+      logReminder: (id, stage, channel) => mutate(() => repo.addEvent(id, 'reminder_sent', stage, channel)),
+      undoReminder: (eventId) => mutate(() => repo.deleteEvent(eventId)),
+      snooze: (id, until) => mutate(() => repo.snooze(id, until)),
+      deletePayment: (id) => mutate(() => repo.softDeletePayment(id)),
+      restorePayment: (id) => mutate(() => repo.restorePayment(id)),
+      updateClient: (id, patch) => mutate(() => repo.updateClient(id, patch)),
       addSample: () =>
         mutate(async () => {
           const currency = snapRef.current.settings.defaultCurrency || 'USD';
-          const clientId = await repo.upsertClientByName(db, { name: 'Sample Client', channel: 'whatsapp' });
-          const id = await repo.addPayment(db, {
+          const clientId = await repo.upsertClientByName({ name: 'Sample Client', channel: 'whatsapp' });
+          const id = await repo.addPayment({
             clientId,
             amountMinor: toMinor(500, currency),
             currency,
@@ -186,17 +242,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             note: 'website copy',
             isSample: true,
           });
-          await repo.addEvent(db, id, 'reminder_sent', 'friendly', 'whatsapp', addDays(today(), -8));
+          await repo.addEvent(id, 'reminder_sent', 'friendly', 'whatsapp', addDays(today(), -8));
         }),
-      removeSamples: () => mutate(() => repo.removeSamples(db)),
-      saveTemplateSet: (set) => mutate(() => repo.saveTemplateSet(db, set)),
-      deleteTemplateSet: (id) => mutate(() => repo.deleteTemplateSet(db, id)),
+      removeSamples: () => mutate(() => repo.removeSamples()),
+      saveTemplateSet: (set) => mutate(() => repo.saveTemplateSet(set)),
+      deleteTemplateSet: (id) => mutate(() => repo.deleteTemplateSet(id)),
       reload: async () => {
         const next = await reload();
         await rescheduleAll(next).catch(() => {});
       },
+      deleteAccount: async () => {
+        try {
+          await repo.deleteMyAccount();
+        } catch (e) {
+          report(e);
+          throw e;
+        }
+        await rescheduleAll(EMPTY).catch(() => {});
+        if (userId) await clearCache(userId);
+      },
     };
-  }, [snap, ready, loadError, load, db, mutate, reload]);
+  }, [snap, ready, loadError, load, mutate, reload, userId]);
 
   return <StoreContext value={store}>{children}</StoreContext>;
 }

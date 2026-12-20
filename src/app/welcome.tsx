@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { space } from '@/theme';
 
 const POINTS: { icon: IconName; text: string }[] = [
-  { icon: 'privacy', text: 'Everything stays on your phone. No sign-up, no ads.' },
+  { icon: 'privacy', text: 'Saved to your account, private to you. No ads.' },
   { icon: 'send', text: 'Friendly, firm and final messages, ready when you need them.' },
 ];
 
@@ -32,7 +32,7 @@ export default function Welcome() {
           Get Paid
         </Text>
         <Text variant="overline" color="inkMuted">
-          No account needed
+          Welcome
         </Text>
       </View>
       <View style={styles.middle}>

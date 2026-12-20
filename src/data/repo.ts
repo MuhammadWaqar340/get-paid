@@ -1,4 +1,9 @@
-import type { SQLiteDatabase } from 'expo-sqlite';
+/**
+ * Data access for Get Paid on Supabase. Every table has Row Level Security, and
+ * user_id defaults to the signed-in user on insert, so these queries never pass a
+ * user id: the server scopes every read and write to the caller's own rows.
+ */
+import type { PostgrestError } from '@supabase/supabase-js';
 
 import { today } from '@/domain/dates';
 import {
@@ -11,8 +16,35 @@ import {
   type Settings,
   type StageKey,
 } from '@/domain/types';
+import { supabase } from '@/lib/supabase';
 
-const now = () => new Date().toISOString();
+/** An error from the server, with a message that can be shown as is. */
+export class DataError extends Error {
+  constructor(
+    message: string,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+function fail(e: PostgrestError | { message: string } | null): never {
+  const err = e as Partial<PostgrestError> | null;
+  if (err?.hint === 'free_client_limit') throw new DataError(err.message ?? 'Free plan limit reached', 'free_limit');
+  if (err?.code === '23505') throw new DataError('A client with that name already exists.', 'duplicate');
+  const msg = err?.message ?? 'Unknown error';
+  if (/network|fetch|timed? ?out/i.test(msg)) {
+    throw new DataError('Couldn’t reach Get Paid. Check your connection and try again.', 'offline');
+  }
+  throw new DataError(msg, err?.code);
+}
+
+/** Unwraps a Supabase result, throwing a DataError on failure. */
+async function run<T>(q: PromiseLike<{ data: T; error: PostgrestError | null }>): Promise<T> {
+  const { data, error } = await q;
+  if (error) fail(error);
+  return data;
+}
 
 type ClientRow = {
   id: number;
@@ -35,7 +67,7 @@ type PaymentRow = {
   created_at: string;
   paid_on: string | null;
   snoozed_until: string | null;
-  is_sample: number;
+  is_sample: boolean;
 };
 type EventRow = {
   id: number;
@@ -60,7 +92,7 @@ const toClient = (r: ClientRow): Client => ({
 const toPayment = (r: PaymentRow): Payment => ({
   id: r.id,
   clientId: r.client_id,
-  amountMinor: r.amount_minor,
+  amountMinor: Number(r.amount_minor),
   currency: r.currency,
   dueDate: r.due_date,
   channel: r.channel,
@@ -68,7 +100,7 @@ const toPayment = (r: PaymentRow): Payment => ({
   createdAt: r.created_at,
   paidOn: r.paid_on,
   snoozedUntil: r.snoozed_until,
-  isSample: r.is_sample === 1,
+  isSample: r.is_sample,
 });
 const toEvent = (r: EventRow): PaymentEvent => ({
   id: r.id,
@@ -94,50 +126,57 @@ export interface TemplateSet {
   bodies: Partial<Record<StageKey, string>>;
 }
 
-export async function loadSnapshot(db: SQLiteDatabase): Promise<Snapshot> {
-  const [clients, payments, events, settingRows, sets, bodies] = await Promise.all([
-    db.getAllAsync<ClientRow>('SELECT * FROM clients ORDER BY name COLLATE NOCASE'),
-    db.getAllAsync<PaymentRow>('SELECT * FROM payments WHERE deleted_at IS NULL'),
-    db.getAllAsync<EventRow>(
-      'SELECT e.* FROM events e JOIN payments p ON p.id = e.payment_id WHERE p.deleted_at IS NULL ORDER BY e.happened_on, e.id',
-    ),
-    db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM settings'),
-    db.getAllAsync<{ id: number; name: string }>('SELECT * FROM template_sets ORDER BY id'),
-    db.getAllAsync<{ set_id: number; stage: StageKey; body: string }>('SELECT * FROM templates'),
-  ]);
+/** Settings live in profiles.settings (JSON); Pro comes from the server-only column. */
+function toSettings(stored: unknown, proUnlocked: boolean): Settings {
   const settings: Settings = { ...DEFAULT_SETTINGS };
-  for (const { key, value } of settingRows) {
-    if (key in DEFAULT_SETTINGS) {
-      try {
-        (settings as unknown as Record<string, unknown>)[key] = JSON.parse(value);
-      } catch {
-        // Ignore a corrupt value and keep the default.
+  if (stored && typeof stored === 'object') {
+    for (const [key, value] of Object.entries(stored)) {
+      if (key in DEFAULT_SETTINGS && key !== 'proUnlocked') {
+        (settings as unknown as Record<string, unknown>)[key] = value;
       }
     }
   }
+  settings.proUnlocked = proUnlocked;
+  return settings;
+}
+
+export async function loadSnapshot(): Promise<Snapshot> {
+  // Deletes are soft for a few seconds so they can be undone; purge any leftovers first.
+  await run(supabase.from('payments').delete().not('deleted_at', 'is', null));
+
+  const [profile, clients, payments, events, sets, bodies] = await Promise.all([
+    run(supabase.from('profiles').select('settings, pro_unlocked').maybeSingle()),
+    run(supabase.from('clients').select('*').order('name')),
+    run(supabase.from('payments').select('*').is('deleted_at', null)),
+    run(supabase.from('payment_events').select('*').order('happened_on').order('id')),
+    run(supabase.from('template_sets').select('id, name').order('id')),
+    run(supabase.from('templates').select('set_id, stage, body')),
+  ]);
+  const live = new Set((payments as PaymentRow[]).map((p) => p.id));
+  const bodyRows = bodies as { set_id: number; stage: StageKey; body: string }[];
   return {
-    clients: clients.map(toClient),
-    payments: payments.map(toPayment),
-    events: events.map(toEvent),
-    settings,
-    templates: sets.map((s) => ({
+    clients: (clients as ClientRow[]).map(toClient),
+    payments: (payments as PaymentRow[]).map(toPayment),
+    events: (events as EventRow[]).filter((e) => live.has(e.payment_id)).map(toEvent),
+    settings: toSettings(profile?.settings, profile?.pro_unlocked ?? false),
+    templates: (sets as { id: number; name: string }[]).map((s) => ({
       id: s.id,
       name: s.name,
-      bodies: Object.fromEntries(bodies.filter((b) => b.set_id === s.id).map((b) => [b.stage, b.body])),
+      bodies: Object.fromEntries(bodyRows.filter((b) => b.set_id === s.id).map((b) => [b.stage, b.body])),
     })),
   };
 }
 
-export async function saveSettings(db: SQLiteDatabase, patch: Partial<Settings>): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    for (const [key, value] of Object.entries(patch)) {
-      await db.runAsync(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-        key,
-        JSON.stringify(value),
-      );
-    }
-  });
+export async function saveSettings(current: Settings, patch: Partial<Settings>): Promise<void> {
+  const { proUnlocked: _serverOnly, ...rest } = { ...current, ...patch };
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new DataError('You’re signed out. Sign in again to continue.', 'signed_out');
+  await run(
+    supabase
+      .from('profiles')
+      .update({ settings: rest, display_name: rest.name || null, updated_at: new Date().toISOString() })
+      .eq('id', auth.user.id),
+  );
 }
 
 export interface ClientInput {
@@ -149,49 +188,47 @@ export interface ClientInput {
 }
 
 /** Finds a client by name (case-insensitive) or creates one. */
-export async function upsertClientByName(db: SQLiteDatabase, input: ClientInput): Promise<number> {
+export async function upsertClientByName(input: ClientInput): Promise<number> {
   const name = input.name.trim();
-  const existing = await db.getFirstAsync<{ id: number }>(
-    'SELECT id FROM clients WHERE name = ? COLLATE NOCASE',
-    name,
+  const escaped = name.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+  const candidates = await run(supabase.from('clients').select('id, name').ilike('name', escaped));
+  // ilike treats some characters as wildcards; confirm an exact, case-insensitive match.
+  const found = (candidates as { id: number; name: string }[]).find(
+    (c) => c.name.toLowerCase() === name.toLowerCase(),
   );
-  if (existing) {
-    if (input.phone || input.email) {
-      await db.runAsync(
-        'UPDATE clients SET phone = COALESCE(?, phone), email = COALESCE(?, email) WHERE id = ?',
-        input.phone ?? null,
-        input.email ?? null,
-        existing.id,
-      );
-    }
-    return existing.id;
+  if (found) {
+    const patch: Record<string, string> = {};
+    if (input.phone) patch.phone = input.phone;
+    if (input.email) patch.email = input.email;
+    if (Object.keys(patch).length) await run(supabase.from('clients').update(patch).eq('id', found.id));
+    return found.id;
   }
-  const res = await db.runAsync(
-    'INSERT INTO clients (name, phone, email, channel, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-    name,
-    input.phone ?? null,
-    input.email ?? null,
-    input.channel ?? 'whatsapp',
-    input.notes ?? null,
-    now(),
+  const row = await run(
+    supabase
+      .from('clients')
+      .insert({
+        name,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        channel: input.channel ?? 'whatsapp',
+        notes: input.notes ?? null,
+      })
+      .select('id')
+      .single(),
   );
-  return res.lastInsertRowId;
+  return (row as { id: number }).id;
 }
 
-export async function updateClient(db: SQLiteDatabase, id: number, c: Partial<Client>): Promise<void> {
-  await db.runAsync(
-    `UPDATE clients SET
-       name = COALESCE(?, name), phone = ?, email = ?, channel = COALESCE(?, channel),
-       notes = ?, template_set_id = ?
-     WHERE id = ?`,
-    c.name?.trim() ?? null,
-    c.phone ?? null,
-    c.email ?? null,
-    c.channel ?? null,
-    c.notes ?? null,
-    c.templateSetId ?? null,
-    id,
-  );
+export async function updateClient(id: number, c: Partial<Client>): Promise<void> {
+  const patch: Record<string, unknown> = {
+    phone: c.phone ?? null,
+    email: c.email ?? null,
+    notes: c.notes ?? null,
+    template_set_id: c.templateSetId ?? null,
+  };
+  if (c.name?.trim()) patch.name = c.name.trim();
+  if (c.channel) patch.channel = c.channel;
+  await run(supabase.from('clients').update(patch).eq('id', id));
 }
 
 export interface PaymentInput {
@@ -204,135 +241,130 @@ export interface PaymentInput {
   isSample?: boolean;
 }
 
-export async function addPayment(db: SQLiteDatabase, p: PaymentInput): Promise<number> {
-  let id = 0;
-  await db.withTransactionAsync(async () => {
-    const res = await db.runAsync(
-      `INSERT INTO payments (client_id, amount_minor, currency, due_date, channel, note, created_at, is_sample)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      p.clientId,
-      p.amountMinor,
-      p.currency,
-      p.dueDate,
-      p.channel,
-      p.note,
-      now(),
-      p.isSample ? 1 : 0,
-    );
-    id = res.lastInsertRowId;
-    await addEvent(db, id, 'created', null, null);
-  });
+export async function addPayment(p: PaymentInput): Promise<number> {
+  const row = await run(
+    supabase
+      .from('payments')
+      .insert({
+        client_id: p.clientId,
+        amount_minor: p.amountMinor,
+        currency: p.currency,
+        due_date: p.dueDate,
+        channel: p.channel,
+        note: p.note,
+        is_sample: p.isSample ?? false,
+      })
+      .select('id')
+      .single(),
+  );
+  const id = (row as { id: number }).id;
+  await addEvent(id, 'created', null, null);
   return id;
 }
 
-export async function updatePayment(db: SQLiteDatabase, id: number, p: PaymentInput): Promise<void> {
-  await db.runAsync(
-    `UPDATE payments SET client_id = ?, amount_minor = ?, currency = ?, due_date = ?, channel = ?, note = ?
-     WHERE id = ?`,
-    p.clientId,
-    p.amountMinor,
-    p.currency,
-    p.dueDate,
-    p.channel,
-    p.note,
-    id,
+export async function updatePayment(id: number, p: PaymentInput): Promise<void> {
+  await run(
+    supabase
+      .from('payments')
+      .update({
+        client_id: p.clientId,
+        amount_minor: p.amountMinor,
+        currency: p.currency,
+        due_date: p.dueDate,
+        channel: p.channel,
+        note: p.note,
+      })
+      .eq('id', id),
   );
 }
 
 export async function addEvent(
-  db: SQLiteDatabase,
   paymentId: number,
   kind: EventKind,
   stage: StageKey | null,
   channel: Channel | null,
   on: string = today(),
 ): Promise<number> {
-  const res = await db.runAsync(
-    'INSERT INTO events (payment_id, kind, stage, channel, happened_on, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-    paymentId,
-    kind,
-    stage,
-    channel,
-    on,
-    now(),
+  const row = await run(
+    supabase
+      .from('payment_events')
+      .insert({ payment_id: paymentId, kind, stage, channel, happened_on: on })
+      .select('id')
+      .single(),
   );
-  return res.lastInsertRowId;
+  return (row as { id: number }).id;
 }
 
-export async function deleteEvent(db: SQLiteDatabase, eventId: number): Promise<void> {
-  await db.runAsync('DELETE FROM events WHERE id = ?', eventId);
+export async function deleteEvent(eventId: number): Promise<void> {
+  await run(supabase.from('payment_events').delete().eq('id', eventId));
 }
 
-export async function markPaid(db: SQLiteDatabase, id: number, paidOn: string): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.runAsync('UPDATE payments SET paid_on = ?, snoozed_until = NULL WHERE id = ?', paidOn, id);
-    await addEvent(db, id, 'paid', null, null, paidOn);
-  });
+export async function markPaid(id: number, paidOn: string): Promise<void> {
+  await run(supabase.from('payments').update({ paid_on: paidOn, snoozed_until: null }).eq('id', id));
+  await addEvent(id, 'paid', null, null, paidOn);
 }
 
-export async function markUnpaid(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.runAsync('UPDATE payments SET paid_on = NULL WHERE id = ?', id);
-    await db.runAsync(
-      `DELETE FROM events WHERE id = (SELECT MAX(id) FROM events WHERE payment_id = ? AND kind = 'paid')`,
-      id,
-    );
-  });
+export async function markUnpaid(id: number): Promise<void> {
+  await run(supabase.from('payments').update({ paid_on: null }).eq('id', id));
+  const last = await run(
+    supabase
+      .from('payment_events')
+      .select('id')
+      .eq('payment_id', id)
+      .eq('kind', 'paid')
+      .order('id', { ascending: false })
+      .limit(1),
+  );
+  const found = (last as { id: number }[])[0];
+  if (found) await deleteEvent(found.id);
 }
 
-export async function snooze(db: SQLiteDatabase, id: number, until: string | null): Promise<void> {
-  await db.runAsync('UPDATE payments SET snoozed_until = ? WHERE id = ?', until, id);
-  if (until) await addEvent(db, id, 'snoozed', null, null);
+export async function snooze(id: number, until: string | null): Promise<void> {
+  await run(supabase.from('payments').update({ snoozed_until: until }).eq('id', id));
+  if (until) await addEvent(id, 'snoozed', null, null);
 }
 
-export async function softDeletePayment(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('UPDATE payments SET deleted_at = ? WHERE id = ?', now(), id);
+export async function softDeletePayment(id: number): Promise<void> {
+  await run(supabase.from('payments').update({ deleted_at: new Date().toISOString() }).eq('id', id));
 }
 
-export async function restorePayment(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('UPDATE payments SET deleted_at = NULL WHERE id = ?', id);
+export async function restorePayment(id: number): Promise<void> {
+  await run(supabase.from('payments').update({ deleted_at: null }).eq('id', id));
 }
 
-export async function purgeDeleted(db: SQLiteDatabase): Promise<void> {
-  await db.runAsync('DELETE FROM payments WHERE deleted_at IS NOT NULL');
+export async function removeSamples(): Promise<void> {
+  await run(supabase.from('payments').delete().eq('is_sample', true));
+  // Drop the sample client if nothing else points at it.
+  const sample = await run(supabase.from('clients').select('id').eq('name', 'Sample Client'));
+  for (const { id } of sample as { id: number }[]) {
+    const used = await run(supabase.from('payments').select('id').eq('client_id', id).limit(1));
+    if ((used as unknown[]).length === 0) await run(supabase.from('clients').delete().eq('id', id));
+  }
 }
 
-export async function removeSamples(db: SQLiteDatabase): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.runAsync('DELETE FROM payments WHERE is_sample = 1');
-    await db.runAsync(
-      `DELETE FROM clients WHERE name = 'Sample Client' AND id NOT IN (SELECT client_id FROM payments)`,
-    );
-  });
-}
-
-export async function saveTemplateSet(
-  db: SQLiteDatabase,
-  set: { id: number | null; name: string; bodies: Partial<Record<StageKey, string>> },
-): Promise<number> {
-  let id = set.id ?? 0;
-  await db.withTransactionAsync(async () => {
-    if (set.id == null) {
-      const res = await db.runAsync('INSERT INTO template_sets (name) VALUES (?)', set.name);
-      id = res.lastInsertRowId;
-    } else {
-      await db.runAsync('UPDATE template_sets SET name = ? WHERE id = ?', set.name, set.id);
-    }
-    for (const [stage, body] of Object.entries(set.bodies)) {
-      await db.runAsync(
-        'INSERT INTO templates (set_id, stage, body) VALUES (?, ?, ?) ON CONFLICT(set_id, stage) DO UPDATE SET body = excluded.body',
-        id,
-        stage,
-        body,
-      );
-    }
-  });
+export async function saveTemplateSet(set: {
+  id: number | null;
+  name: string;
+  bodies: Partial<Record<StageKey, string>>;
+}): Promise<number> {
+  let id = set.id;
+  if (id == null) {
+    const row = await run(supabase.from('template_sets').insert({ name: set.name }).select('id').single());
+    id = (row as { id: number }).id;
+  } else {
+    await run(supabase.from('template_sets').update({ name: set.name }).eq('id', id));
+  }
+  const rows = Object.entries(set.bodies).map(([stage, body]) => ({ set_id: id, stage, body }));
+  if (rows.length) await run(supabase.from('templates').upsert(rows, { onConflict: 'set_id,stage' }));
   return id;
 }
 
-export async function deleteTemplateSet(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.runAsync('UPDATE clients SET template_set_id = NULL WHERE template_set_id = ?', id);
-    await db.runAsync('DELETE FROM template_sets WHERE id = ?', id);
-  });
+export async function deleteTemplateSet(id: number): Promise<void> {
+  // Clients using it fall back to the default set (on delete set null).
+  await run(supabase.from('template_sets').delete().eq('id', id));
+}
+
+/** Google Play requires in-app account deletion: removes the account and every row it owns. */
+export async function deleteMyAccount(): Promise<void> {
+  await run(supabase.rpc('delete_my_account'));
 }

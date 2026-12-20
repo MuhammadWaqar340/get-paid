@@ -76,8 +76,8 @@ export interface Settings {
   stageNotes: boolean;
   notificationActions: boolean;
   notificationPermissionAsked: boolean;
+  /** Read-only here: set on the server after a verified purchase. */
   proUnlocked: boolean;
-  lastBackupAt: string | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -98,7 +98,6 @@ export const DEFAULT_SETTINGS: Settings = {
   notificationActions: true,
   notificationPermissionAsked: false,
   proUnlocked: false,
-  lastBackupAt: null,
 };
 
 export const CHANNEL_LABEL: Record<Channel, string> = {

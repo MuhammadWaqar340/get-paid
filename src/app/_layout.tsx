@@ -6,7 +6,6 @@ import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
@@ -16,9 +15,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppMessage } from '@/components/app-message';
 import { NotificationResponder } from '@/components/notification-responder';
 import { UpdatePrompt } from '@/components/update-prompt';
-import { SnackbarProvider } from '@/components/snackbar';
-import { DB_NAME, migrate } from '@/data/db';
-import { StoreProvider, useStore } from '@/data/store';
+import { SnackbarProvider, useSnackbar } from '@/components/snackbar';
+import { AuthProvider, useAuth } from '@/data/auth';
+import { onStoreError, StoreProvider, useStore } from '@/data/store';
 import { AppThemeProvider, useTheme } from '@/hooks/use-theme';
 import { configureNotifications } from '@/notifications/scheduler';
 
@@ -43,23 +42,33 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <SQLiteProvider databaseName={DB_NAME} onInit={migrate}>
-          <StoreProvider>
-            <ThemedApp />
-          </StoreProvider>
-        </SQLiteProvider>
+        <AuthProvider>
+          <AccountData />
+        </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
 
-function ThemedApp() {
+/** Waits for the saved session, then loads that account's data (none when signed out). */
+function AccountData() {
+  const { session, isLoading } = useAuth();
+  if (isLoading) return null; // the splash screen stays up
+  const userId = session?.user.id ?? null;
+  return (
+    <StoreProvider key={userId ?? 'signed-out'} userId={userId}>
+      <ThemedApp signedIn={userId != null} />
+    </StoreProvider>
+  );
+}
+
+function ThemedApp({ signedIn }: { signedIn: boolean }) {
   const { settings, ready, loadError, retryLoad } = useStore();
   if (loadError) {
     return (
       <AppMessage
-        title="Get Paid couldn't open your data"
-        detail={`Your payments are still on this phone. Try again, and if this keeps happening, restart the app.\n\n${loadError}`}
+        title="Get Paid couldn't load your data"
+        detail={`Check your connection and try again. Your data is safe in your account.\n\n${loadError}`}
         actionLabel="Try again"
         onAction={retryLoad}
       />
@@ -68,13 +77,21 @@ function ThemedApp() {
   return (
     <AppThemeProvider pref={settings.theme}>
       <SnackbarProvider>
-        <AppStack ready={ready} />
+        <StoreErrors />
+        <AppStack ready={ready} signedIn={signedIn} />
       </SnackbarProvider>
     </AppThemeProvider>
   );
 }
 
-function AppStack({ ready }: { ready: boolean }) {
+/** A write that fails (offline, a plan limit) shows its reason instead of failing silently. */
+function StoreErrors() {
+  const snack = useSnackbar();
+  useEffect(() => onStoreError((message) => snack(message)), [snack]);
+  return null;
+}
+
+function AppStack({ ready, signedIn }: { ready: boolean; signedIn: boolean }) {
   const { c, name } = useTheme();
 
   useEffect(() => {
@@ -87,14 +104,31 @@ function AppStack({ ready }: { ready: boolean }) {
   return (
     <>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-      <NotificationResponder />
+      {signedIn && <NotificationResponder />}
       <UpdatePrompt />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas }, animation: 'fade_from_bottom' }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
-        <Stack.Screen name="setup" />
-        <Stack.Screen name="add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="pro" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+          <Stack.Screen name="setup" />
+          <Stack.Screen name="add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="pro" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="update-password" />
+          <Stack.Screen name="client/[id]" />
+          <Stack.Screen name="payment/[id]/index" />
+          <Stack.Screen name="payment/[id]/ladder" />
+          <Stack.Screen name="payment/[id]/send" />
+          <Stack.Screen name="settings/account" />
+          <Stack.Screen name="settings/messages" />
+          <Stack.Screen name="settings/privacy" />
+          <Stack.Screen name="settings/profile" />
+          <Stack.Screen name="settings/reminders" />
+          <Stack.Screen name="settings/templates" />
+        </Stack.Protected>
+        <Stack.Screen name="auth-callback" />
       </Stack>
     </>
   );

@@ -55,7 +55,7 @@ export function SettingsProfile() {
         onChangeText={setDetails}
         multiline
         placeholder={PAYMENT_DETAILS_PLACEHOLDER}
-        helper="Stored only on this phone. Added to reminders when you leave it switched on."
+        helper="Saved to your account. Added to reminders when you leave it switched on."
       />
       <CurrencyPicker
         visible={picking}

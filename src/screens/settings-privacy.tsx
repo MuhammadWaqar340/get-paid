@@ -7,12 +7,16 @@ import { useTheme } from '@/hooks/use-theme';
 import { space } from '@/theme';
 
 const POINTS: { icon: IconName; title: string; body: string }[] = [
-  { icon: 'user', title: 'No account', body: 'No sign-up, email or login. Nobody else can see your clients.' },
+  {
+    icon: 'user',
+    title: 'Private to your account',
+    body: 'Your clients and payments are saved to your Get Paid account. Each account can see only its own data, enforced by the database itself.',
+  },
   { icon: 'privacy', title: 'No tracking, no ads', body: 'Get Paid has no analytics and shows no ads.' },
   {
     icon: 'board',
-    title: 'Data stays on this phone',
-    body: 'Clients, payments and your payment details are stored only here. They leave the phone only when you share a message or a backup.',
+    title: 'Safe if you change phones',
+    body: 'Sign in on a new phone and everything is there. Delete your account in Settings and all of it is erased from our servers.',
   },
   {
     icon: 'send',
@@ -26,7 +30,7 @@ export function SettingsPrivacy() {
   return (
     <Screen header={<AppBar title="Privacy" />}>
       <Text variant="titleLg" accessibilityRole="header">
-        Your data stays on this phone
+        Your data is yours
       </Text>
       {POINTS.map((p) => (
         <View key={p.title} style={styles.row}>

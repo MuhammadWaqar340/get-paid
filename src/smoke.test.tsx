@@ -56,7 +56,11 @@ const mockStore = {
   saveTemplateSet: jest.fn(async () => 1),
   deleteTemplateSet: resolved(),
   reload: resolved(),
+  deleteAccount: resolved(),
 };
+
+// Signed in for the app routes; the auth routes set this to null.
+let mockSession: { user: { id: string; email: string } } | null = { user: { id: 'u1', email: 'alex@example.com' } };
 
 // expo-router's test kit mocks Reanimated with its bundled mock, which throws on load in this
 // version and leaves an empty module. Skip its mocks file: Reanimated is mapped to a stub in the
@@ -76,10 +80,17 @@ jest.mock('expo-contacts', () => ({ Contact: { presentPicker: jest.fn(async () =
 jest.mock('@/data/store', () => ({
   StoreProvider: ({ children }: { children: React.ReactNode }) => children,
   useStore: () => mockStore,
+  onStoreError: () => () => {},
+  clearCache: jest.fn(async () => {}),
+  EMPTY: {},
 }));
-jest.mock('expo-sqlite', () => ({
-  SQLiteProvider: ({ children }: { children: React.ReactNode }) => children,
-  useSQLiteContext: () => ({}),
+jest.mock('@/data/auth', () => ({
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAuth: () => ({ session: mockSession, isLoading: false }),
+}));
+jest.mock('@/lib/supabase', () => ({
+  supabase: { auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), signOut: jest.fn() } },
+  supabaseUrl: 'https://example.supabase.co',
 }));
 // Jest's native mock returns an empty object as the last notification response.
 jest.mock('@/components/notification-responder', () => ({ NotificationResponder: () => null }));
@@ -106,7 +117,7 @@ const routes: [string, string | RegExp][] = [
   ['/settings/profile', /.+/],
   ['/settings/messages', /.+/],
   ['/settings/reminders', /.+/],
-  ['/settings/backup', /.+/],
+  ['/settings/account', /alex@example.com/],
   ['/settings/privacy', /.+/],
   ['/settings/templates', /.+/],
 ];
@@ -116,6 +127,27 @@ describe.each(routes)('route %s', (url, expected) => {
     await renderRouter('./src/app', { initialUrl: url });
     const crash = screen.queryByText(/Your data is safe/);
     expect(crash ? String(crash.props.children) : null).toBeNull();
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
+  });
+});
+
+const authRoutes: [string, string | RegExp][] = [
+  ['/', /Sign in/],
+  ['/sign-in', /Sign in/],
+  ['/sign-up', /Create your account/],
+  ['/forgot-password', /Reset password/],
+  ['/settings', /Sign in/], // app routes are guarded when signed out
+];
+
+describe.each(authRoutes)('signed out, route %s', (url, expected) => {
+  beforeEach(() => {
+    mockSession = null;
+  });
+  afterEach(() => {
+    mockSession = { user: { id: 'u1', email: 'alex@example.com' } };
+  });
+  it('shows the account screens', async () => {
+    await renderRouter('./src/app', { initialUrl: url });
     expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
   });
 });

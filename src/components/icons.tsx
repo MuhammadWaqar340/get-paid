@@ -12,11 +12,11 @@ import {
   ChatCircleText,
   Check,
   Clock,
-  CloudArrowUp,
   Copy,
   CrownSimple,
   EnvelopeSimple,
   HourglassMedium,
+  LockSimple,
   MagnifyingGlass,
   Palette,
   PaperPlaneTilt,
@@ -32,6 +32,8 @@ import {
   WarningCircle,
   WhatsappLogo,
   X,
+  SignOut,
+  UserCircle,
 } from 'phosphor-react-native';
 
 import { View } from 'react-native';
@@ -60,7 +62,9 @@ const ICONS = {
   back: CaretLeft,
   bell: Bell,
   privacy: ShieldCheck,
-  backup: CloudArrowUp,
+  account: UserCircle,
+  lock: LockSimple,
+  signOut: SignOut,
   delete: Trash,
   edit: PencilSimple,
   snooze: Clock,
