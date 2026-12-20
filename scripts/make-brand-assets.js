@@ -1,68 +1,70 @@
-// Generates the Get Paid brand SVGs (icon, adaptive layers, monochrome, splash)
-// and renders them to PNG with the preinstalled Playwright Chromium.
+// Generates the Get Paid brand SVGs (app icon, adaptive layers, monochrome,
+// notification icon, splash marks) and renders them to PNG with the
+// preinstalled Playwright Chromium.
 // Usage: npm run brand  (needs Playwright with Chromium installed)
+//
+// The mark is "The Hourglass": sand runs out and lands as a coin with a tick,
+// so the wait ends and the money is in. Paths are drawn on a 100-unit grid.
 const fs = require('fs');
 const path = require('path');
-const opentype = require('opentype.js');
 const { chromium } = require('playwright');
 
 const project = path.resolve(__dirname, '..');
-const font = opentype.loadSync(
-  path.join(project, 'node_modules/@expo-google-fonts/cormorant-garamond/600SemiBold/CormorantGaramond_600SemiBold.ttf'),
-);
 
 const COCOA = '#3B2418';
-const COCOA_DEEP = '#24150D';
-const COCOA_LIFT = '#4E3121';
 const CREAM = '#F2EBDA';
 const PERIWINKLE = '#BEC5FF';
 const PERIWINKLE_DEEP = '#4B56A6';
-const S = 1024;
 
-// The serif "G", outlined, centred optically on (cx, cy) with a cap height of `cap`.
-function glyphG(cx, cy, cap) {
-  const size = cap / (font.tables.os2.sCapHeight / font.unitsPerEm);
-  const probe = font.getPath('G', 0, 0, size).getBoundingBox();
-  const x = cx - (probe.x1 + probe.x2) / 2;
-  const y = cy - (probe.y1 + probe.y2) / 2;
-  return font.getPath('G', x, y, size).toPathData(2);
-}
+// light = brown frame, deep periwinkle sand and coin, cream tick (for cream grounds)
+// dark  = cream frame, periwinkle sand and coin, brown tick (for brown grounds)
+const LIGHT = { frame: COCOA, sand: PERIWINKLE_DEEP, tick: CREAM };
+const DARK = { frame: CREAM, sand: PERIWINKLE, tick: COCOA };
 
-// The mark: a fine periwinkle ring (a coin, settled) around a cream serif G,
-// with a small periwinkle diamond at the top of the ring as the single accent.
-function mark({ cx = S / 2, cy = S / 2, r, letter, ring, accent = ring }) {
-  const w = r * 0.032;
-  const d = r * 0.075;
-  const top = cy - r;
+function mark({ frame, sand, tick }) {
   return `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ring}" stroke-width="${w}"/>
-    <circle cx="${cx}" cy="${cy}" r="${r * 0.9}" fill="none" stroke="${ring}" stroke-width="${w * 0.45}" opacity="0.55"/>
-    <path d="M ${cx} ${top - d} L ${cx + d} ${top} L ${cx} ${top + d} L ${cx - d} ${top} Z" fill="${accent}"/>
-    <path d="${glyphG(cx, cy + r * 0.02, r * 0.98)}" fill="${letter}"/>`;
+    <path d="M24 12.5 H76 a3 3 0 0 1 0 6 H24 a3 3 0 0 1 0 -6 Z" fill="${frame}"/>
+    <path d="M24 81.5 H76 a3 3 0 0 1 0 6 H24 a3 3 0 0 1 0 -6 Z" fill="${frame}"/>
+    <path d="M32.5 18.5 C32.5 34.5 42.5 42.5 47.4 50 C42.5 57.5 32.5 65.5 32.5 81.5" fill="none" stroke="${frame}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M67.5 18.5 C67.5 34.5 57.5 42.5 52.6 50 C57.5 57.5 67.5 65.5 67.5 81.5" fill="none" stroke="${frame}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M39.6 30.5 H60.4 C58.6 37.4 54.2 42.2 50 46.2 C45.8 42.2 41.4 37.4 39.6 30.5 Z" fill="${sand}"/>
+    <path d="M50 47.5 V59.5" stroke="${sand}" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="50" cy="70.2" r="10" fill="${sand}"/>
+    <path d="M45.4 70.6 L48.6 73.8 L54.8 67" fill="none" stroke="${tick}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-const background = `
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
-      <stop offset="0" stop-color="${COCOA_LIFT}"/>
-      <stop offset="0.55" stop-color="${COCOA}"/>
-      <stop offset="1" stop-color="${COCOA_DEEP}"/>
-    </radialGradient>
-  </defs>
-  <rect width="${S}" height="${S}" fill="url(#bg)"/>`;
+// One colour, with the tick cut out of the coin (Android 13 themed icon, notification icon).
+function solidMark(fill) {
+  return `
+    <path d="M24 12.5 H76 a3 3 0 0 1 0 6 H24 a3 3 0 0 1 0 -6 Z" fill="${fill}"/>
+    <path d="M24 81.5 H76 a3 3 0 0 1 0 6 H24 a3 3 0 0 1 0 -6 Z" fill="${fill}"/>
+    <path d="M32.5 18.5 C32.5 34.5 42.5 42.5 47.4 50 C42.5 57.5 32.5 65.5 32.5 81.5" fill="none" stroke="${fill}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M67.5 18.5 C67.5 34.5 57.5 42.5 52.6 50 C57.5 57.5 67.5 65.5 67.5 81.5" fill="none" stroke="${fill}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M39.6 30.5 H60.4 C58.6 37.4 54.2 42.2 50 46.2 C45.8 42.2 41.4 37.4 39.6 30.5 Z" fill="${fill}"/>
+    <path d="M50 47.5 V59.5" stroke="${fill}" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M60 70.2 A10 10 0 1 0 40 70.2 A10 10 0 1 0 60 70.2 Z M44.099 70.925 L48.638 75.465 L56.115 67.265 L54.415 65.715 L48.562 72.135 L45.725 69.299 Z" fill="${fill}" fill-rule="evenodd"/>`;
+}
 
-const svg = (body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${body}</svg>\n`;
+const svg = (view, body, bg) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view} ${view}" width="${view}" height="${view}">` +
+  (bg ? `<rect width="${view}" height="${view}" fill="${bg}"/>` : '') +
+  body +
+  `</svg>\n`;
+const place = (tx, s, body) => `<g transform="translate(${tx},${tx}) scale(${s})">${body}</g>`;
 
-// Adaptive icons: Android shows the middle 66% (a 676 px circle on 1024), so the
-// ring stays inside r = 300 including the diamond.
+// Full icon: mark at 80% on a 100 grid. Adaptive layers: 108 canvas, mark inside
+// the 66-unit safe zone. Splash: mark nearly fills a transparent 108 canvas.
 const files = {
-  'icon': svg(background + mark({ r: 340, letter: CREAM, ring: PERIWINKLE })),
-  'android-icon-background': svg(background),
-  'android-icon-foreground': svg(mark({ r: 262, letter: CREAM, ring: PERIWINKLE })),
-  'android-icon-monochrome': svg(mark({ r: 262, letter: '#FFFFFF', ring: '#FFFFFF' })),
-  'splash-icon': svg(mark({ r: 440, letter: COCOA, ring: PERIWINKLE_DEEP })),
-  'splash-icon-dark': svg(mark({ r: 440, letter: CREAM, ring: PERIWINKLE })),
+  icon: { px: 1024, svg: svg(100, place(10, 0.8, mark(DARK)), COCOA) },
+  'icon-light': { px: 1024, svg: svg(100, place(10, 0.8, mark(LIGHT)), CREAM) },
+  'play-store-icon': { px: 512, svg: svg(100, place(10, 0.8, mark(DARK)), COCOA) },
+  'android-icon-background': { px: 1024, svg: svg(108, '', COCOA) },
+  'android-icon-foreground': { px: 1024, svg: svg(108, place(19.44, 0.6912, mark(DARK))) },
+  'android-icon-monochrome': { px: 1024, svg: svg(108, place(19.44, 0.6912, solidMark('#000000'))) },
+  // Status-bar icon: white on transparent, as Android requires.
+  'notification-icon': { px: 96, svg: svg(100, place(2, 0.96, solidMark('#FFFFFF'))) },
+  'splash-icon': { px: 1024, svg: svg(108, place(5.4, 0.972, mark(LIGHT))) },
+  'splash-icon-dark': { px: 1024, svg: svg(108, place(5.4, 0.972, mark(DARK))) },
 };
 
 (async () => {
@@ -70,12 +72,13 @@ const files = {
   const outDir = path.join(project, 'assets/images');
   fs.mkdirSync(srcDir, { recursive: true });
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: S, height: S }, deviceScaleFactor: 1 });
-  for (const [name, content] of Object.entries(files)) {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
+  for (const [name, { px, svg: content }] of Object.entries(files)) {
     fs.writeFileSync(path.join(srcDir, `${name}.svg`), content);
-    await page.setContent(`<html><body style="margin:0;background:transparent">${content}</body></html>`);
+    const sized = content.replace(/width="\d+" height="\d+"/, `width="${px}" height="${px}"`);
+    await page.setContent(`<html><body style="margin:0;background:transparent">${sized}</body></html>`);
     await page.locator('svg').screenshot({ path: path.join(outDir, `${name}.png`), omitBackground: true });
-    console.log('wrote', name);
+    console.log('wrote', name, px);
   }
   await browser.close();
 })();
