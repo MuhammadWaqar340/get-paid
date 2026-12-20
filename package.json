@@ -66,6 +66,8 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
+      "^react-native-reanimated(/mock)?$": "<rootDir>/test/stubs/reanimated.js",
+      "^react-native-gesture-handler/ReanimatedSwipeable$": "<rootDir>/test/stubs/reanimated-swipeable.js",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "testPathIgnorePatterns": [
