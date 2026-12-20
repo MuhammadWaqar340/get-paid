@@ -25,8 +25,9 @@ export function Screen({
       <ScrollView
         keyboardShouldPersistTaps="handled"
         {...rest}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }, contentStyle]}
-      />
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }, contentStyle]}>
+        {children}
+      </ScrollView>
       {footer && (
         <View style={[styles.footer, { paddingBottom: insets.bottom + space[4], backgroundColor: c.canvas }]}>
           {footer}

@@ -4,7 +4,7 @@ import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
 import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
 import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppMessage } from '@/components/app-message';
 import { NotificationResponder } from '@/components/notification-responder';
 import { SnackbarProvider } from '@/components/snackbar';
 import { DB_NAME, migrate } from '@/data/db';
@@ -23,7 +24,7 @@ import { configureNotifications } from '@/notifications/scheduler';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     CormorantGaramond_600SemiBold,
     Manrope_400Regular,
     Manrope_500Medium,
@@ -35,7 +36,8 @@ export default function RootLayout() {
     configureNotifications().catch(() => {});
   }, []);
 
-  if (!fontsLoaded) return null;
+  // If the fonts fail to load, carry on with system fonts rather than stay on a blank screen.
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -51,7 +53,17 @@ export default function RootLayout() {
 }
 
 function ThemedApp() {
-  const { settings, ready } = useStore();
+  const { settings, ready, loadError, retryLoad } = useStore();
+  if (loadError) {
+    return (
+      <AppMessage
+        title="Get Paid couldn't open your data"
+        detail={`Your payments are still on this phone. Try again, and if this keeps happening, restart the app.\n\n${loadError}`}
+        actionLabel="Try again"
+        onAction={retryLoad}
+      />
+    );
+  }
   return (
     <AppThemeProvider pref={settings.theme}>
       <SnackbarProvider>
@@ -69,7 +81,7 @@ function AppStack({ ready }: { ready: boolean }) {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [c.canvas, ready]);
 
-  if (!ready) return null;
+  if (!ready) return <AppMessage busy delayMs={1500} title="Opening Get Paid" />;
 
   return (
     <>
@@ -83,5 +95,17 @@ function AppStack({ ready }: { ready: boolean }) {
         <Stack.Screen name="pro" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>
     </>
+  );
+}
+
+/** Shown in place of any screen that throws while rendering, instead of a blank screen. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <AppMessage
+      title="Something went wrong on this screen"
+      detail={`Your data is safe. Try again, or restart the app.\n\n${error.message}`}
+      actionLabel="Try again"
+      onAction={retry}
+    />
   );
 }

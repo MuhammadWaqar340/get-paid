@@ -24,6 +24,8 @@ export interface NewPaymentInput {
 
 interface Store extends Snapshot {
   ready: boolean;
+  loadError: string | null;
+  retryLoad: () => void;
   ladder: Stage[];
   clientById: (id: number) => Client | undefined;
   paymentById: (id: number) => Payment | undefined;
@@ -63,6 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [snap, setSnap] = useState<Snapshot>(EMPTY);
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const snapRef = useRef(snap);
 
   const reload = useCallback(async () => {
@@ -70,8 +73,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     snapRef.current = next;
     setSnap(next);
     setReady(true);
+    setLoadError(null);
     return next;
   }, [db]);
+
+  /** First load and app-resume reloads: on failure, show an error instead of a blank screen. */
+  const load = useCallback(() => {
+    reload()
+      .then((s) => rescheduleAll(s).catch(() => {}))
+      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)));
+  }, [reload]);
 
   /** Every write goes through here: write, reload, then refresh reminders. */
   const mutate = useCallback(
@@ -87,13 +98,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // reload() only sets state after its await, so this doesn't render synchronously.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    reload().then((s) => rescheduleAll(s).catch(() => {}));
+    load();
     // Reminders are planned from "today", so refresh them when the app comes back.
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') reload().then((s) => rescheduleAll(s).catch(() => {}));
+      if (state === 'active') load();
     });
     return () => sub.remove();
-  }, [reload]);
+  }, [load]);
 
   const store = useMemo<Store>(() => {
     const ladder = snap.settings.ladder ? buildLadder(snap.settings) : [];
@@ -131,6 +142,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {
       ...snap,
       ready,
+      loadError,
+      retryLoad: load,
       ladder,
       clientById: (id) => clients.get(id),
       paymentById: (id) => payments.get(id),
@@ -183,7 +196,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await rescheduleAll(next).catch(() => {});
       },
     };
-  }, [snap, ready, db, mutate, reload]);
+  }, [snap, ready, loadError, load, db, mutate, reload]);
 
   return <StoreContext value={store}>{children}</StoreContext>;
 }
