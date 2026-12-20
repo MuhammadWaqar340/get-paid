@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppMessage } from '@/components/app-message';
 import { NotificationResponder } from '@/components/notification-responder';
+import { UpdatePrompt } from '@/components/update-prompt';
 import { SnackbarProvider } from '@/components/snackbar';
 import { DB_NAME, migrate } from '@/data/db';
 import { StoreProvider, useStore } from '@/data/store';
@@ -87,6 +88,7 @@ function AppStack({ ready }: { ready: boolean }) {
     <>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <NotificationResponder />
+      <UpdatePrompt />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.canvas }, animation: 'fade_from_bottom' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

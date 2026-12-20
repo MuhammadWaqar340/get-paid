@@ -82,3 +82,11 @@ EAS cloud builds come out of your Expo account's build allowance.
 - **Not run on a device yet.** The code typechecks, lints, passes its unit tests and bundles for
   Android, but nobody has tapped through it on a phone.
 - The Pro price is still open (the feature list suggests setting it after interviews).
+
+## Updates without reinstalling
+
+The test APK listens for over-the-air updates (EAS Update, Expo's free plan) on the `preview` channel.
+
+- Every push to `main` is published as an update by `.github/workflows/eas-update.yml`. Phones download it in the background and show "A new version of Get Paid is ready · Restart"; otherwise it applies on the next cold start.
+- A new APK is built only when the native runtime fingerprint changes (new native library, Expo SDK upgrade, native settings in `app.json`, icon or splash). `.github/workflows/android-apk.yml` compares the fingerprint with the one stored on the `test-latest` release. Run it by hand from the Actions tab to force a build.
+- Publishing needs an `EXPO_TOKEN` repository secret (an access token from expo.dev → Account settings → Access tokens). Without it the update workflow skips.
