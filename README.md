@@ -3,7 +3,7 @@
 An Android-first Expo (React Native) app for freelancers to track and chase late client payments.
 Everything lives on the phone: no account, no server, no ads.
 
-Built from the Get Paid feature list, the Noir & Champagne design system and the Get Paid prototype.
+Built from the Get Paid feature list and prototype. The palette (Cocoa, Cream & Periwinkle: #3B2418, #F2EBDA, #BEC5FF) replaces the original Noir & Champagne colours; the type stays Cormorant Garamond and Manrope. Tokens live in `src/theme.ts`.
 
 ## Run it
 
