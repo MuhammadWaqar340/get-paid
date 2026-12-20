@@ -88,8 +88,12 @@ jest.mock('@/data/auth', () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuth: () => ({ session: mockSession, isLoading: false }),
 }));
+let mockTester = false;
 jest.mock('@/lib/supabase', () => ({
-  supabase: { auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), signOut: jest.fn() } },
+  supabase: {
+    auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), signOut: jest.fn() },
+    rpc: jest.fn(async (fn: string) => ({ data: fn === 'is_tester' ? mockTester : null, error: null })),
+  },
   supabaseUrl: 'https://example.supabase.co',
 }));
 // Jest's native mock returns an empty object as the last notification response.
@@ -149,5 +153,20 @@ describe.each(authRoutes)('signed out, route %s', (url, expected) => {
   it('shows the account screens', async () => {
     await renderRouter('./src/app', { initialUrl: url });
     expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Pro test switch', () => {
+  afterEach(() => {
+    mockTester = false;
+  });
+  it('is hidden for ordinary accounts', async () => {
+    await renderRouter('./src/app', { initialUrl: '/pro' });
+    expect(screen.queryByText(/Test unlock/)).toBeNull();
+  });
+  it('shows for accounts on the server tester list', async () => {
+    mockTester = true;
+    await renderRouter('./src/app', { initialUrl: '/pro' });
+    expect(await screen.findByText(/Test unlock/)).toBeTruthy();
   });
 });

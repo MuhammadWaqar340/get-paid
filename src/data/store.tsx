@@ -50,6 +50,8 @@ interface Store extends Snapshot {
   deleteTemplateSet: (id: number) => Promise<void>;
   reload: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  /** Tester accounts only (server-checked): switch Pro on or off. */
+  setTestPro: (on: boolean) => Promise<void>;
 }
 
 /** Writes that fail are reported here as well as thrown, so the app can show them. */
@@ -247,6 +249,7 @@ export function StoreProvider({ userId, children }: { userId: string | null; chi
       removeSamples: () => mutate(() => repo.removeSamples()),
       saveTemplateSet: (set) => mutate(() => repo.saveTemplateSet(set)),
       deleteTemplateSet: (id) => mutate(() => repo.deleteTemplateSet(id)),
+      setTestPro: (on) => mutate(() => repo.setTestPro(on)),
       reload: async () => {
         const next = await reload();
         await rescheduleAll(next).catch(() => {});

@@ -56,6 +56,10 @@ The Supabase project URL and publishable key are set in `src/lib/supabase.ts`. S
   holds everything in memory (a freelancer's payments are small), caches the last snapshot per
   account in AsyncStorage for instant start and offline reading, and reschedules notifications after
   every write.
+- **Testing Pro**: accounts listed in `private.testers` see "Test unlock" on the Pro screen and
+  "Test lock (back to free)" once Pro is on. Both call `set_test_pro()`, which refuses any account
+  not on the list. The list can only be changed from the Supabase dashboard or SQL editor:
+  `insert into private.testers (user_id) values ('<auth user id>');`
 - **Email links**: confirmation and password-reset emails open the app at `getpaid://auth-callback`.
   That redirect URL has to be allowed in the Supabase project's Auth settings.
 - **Money**: integer minor units per currency, never converted, so no exchange-rate API.
@@ -111,6 +115,5 @@ EAS cloud builds come out of your Expo account's build allowance.
 
 - **Selling Pro.** `src/data/billing.ts` is a stub: purchases need a product in Play Console, a
   billing library in a development build and a server-side purchase check that sets
-  `profiles.pro_unlocked`. The "Test unlock" button that development builds show no longer unlocks
-  Pro, because Pro status can now only be set on the server.
+  `profiles.pro_unlocked`.
 - **The Pro price** is still open.

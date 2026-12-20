@@ -31,6 +31,7 @@ export class DataError extends Error {
 function fail(e: PostgrestError | { message: string } | null): never {
   const err = e as Partial<PostgrestError> | null;
   if (err?.hint === 'free_client_limit') throw new DataError(err.message ?? 'Free plan limit reached', 'free_limit');
+  if (err?.hint === 'not_a_tester') throw new DataError(err.message ?? 'Only test accounts can do this.', 'not_a_tester');
   if (err?.code === '23505') throw new DataError('A client with that name already exists.', 'duplicate');
   const msg = err?.message ?? 'Unknown error';
   if (/network|fetch|timed? ?out/i.test(msg)) {
@@ -367,4 +368,14 @@ export async function deleteTemplateSet(id: number): Promise<void> {
 /** Google Play requires in-app account deletion: removes the account and every row it owns. */
 export async function deleteMyAccount(): Promise<void> {
   await run(supabase.rpc('delete_my_account'));
+}
+
+/** Whether this account is on the server's tester list (private.testers). */
+export async function isTester(): Promise<boolean> {
+  return Boolean(await run(supabase.rpc('is_tester')));
+}
+
+/** Tester accounts only: turns Pro on or off on the server, for trying Pro and the free limit. */
+export async function setTestPro(on: boolean): Promise<void> {
+  await run(supabase.rpc('set_test_pro', { p_on: on }));
 }

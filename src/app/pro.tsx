@@ -8,6 +8,7 @@ import { AppBar, Screen } from '@/components/layout';
 import { useSnackbar } from '@/components/snackbar';
 import { Text } from '@/components/text';
 import { getProPrice, PRO_PRICE_PLACEHOLDER, purchasePro, restorePro } from '@/data/billing';
+import { isTester } from '@/data/repo';
 import { useStore } from '@/data/store';
 import { FREE_ACTIVE_CLIENT_LIMIT } from '@/domain/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -20,11 +21,20 @@ export default function Pro() {
   const snack = useSnackbar();
   const { reason, client } = useLocalSearchParams<{ reason?: string; client?: string }>();
   const [price, setPrice] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'buy' | 'restore' | null>(null);
+  const [busy, setBusy] = useState<'buy' | 'restore' | 'test' | null>(null);
+  // Test accounts are listed on the server; only they see the test switch.
+  const [tester, setTester] = useState(false);
   const unlocked = store.settings.proUnlocked;
 
   useEffect(() => {
     getProPrice().then(setPrice);
+    let live = true;
+    isTester()
+      .then((yes) => live && setTester(yes))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
   }, []);
 
   const points: { icon: IconName; title: string; body: string }[] = [
@@ -37,8 +47,22 @@ export default function Pro() {
     { icon: 'paid', title: 'Client history', body: 'See who pays late, and by how much.' },
   ];
 
+  // Pro is set on the server (a purchase check), so reload to pick it up.
   const unlock = async () => {
-    await store.updateSettings({ proUnlocked: true });
+    await store.reload();
+  };
+
+  // Tester accounts only; the server refuses everyone else.
+  const testSwitch = async (on: boolean) => {
+    setBusy('test');
+    try {
+      await store.setTestPro(on);
+      snack(on ? 'Pro is on for testing' : 'Back on the free plan');
+    } catch {
+      // The store already shows the error as a snackbar.
+    } finally {
+      setBusy(null);
+    }
   };
 
   const buy = async () => {
@@ -77,6 +101,14 @@ export default function Pro() {
             onPress={() => router.replace({ pathname: '/add', params: { client } })}
           />
         ) : null}
+        {tester && (
+          <Button
+            label="Test lock (back to free)"
+            variant="ghost"
+            onPress={() => testSwitch(false)}
+            loading={busy === 'test'}
+          />
+        )}
       </Screen>
     );
   }
@@ -91,7 +123,14 @@ export default function Pro() {
           </Text>
           <Button label={`Unlock Pro${price ? ` · ${price}` : ''}`} onPress={buy} loading={busy === 'buy'} />
           <Button label="Restore purchase" variant="ghost" onPress={restore} loading={busy === 'restore'} />
-          {__DEV__ && <Button label="Test unlock (development builds only)" variant="ghost" onPress={unlock} />}
+          {tester && (
+            <Button
+              label="Test unlock (test accounts only)"
+              variant="ghost"
+              onPress={() => testSwitch(true)}
+              loading={busy === 'test'}
+            />
+          )}
         </>
       }>
       <View style={styles.tag}>
