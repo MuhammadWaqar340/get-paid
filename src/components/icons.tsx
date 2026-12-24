@@ -15,12 +15,15 @@ import {
   Copy,
   CrownSimple,
   EnvelopeSimple,
+  FileText,
+  Globe,
   HourglassMedium,
   LockSimple,
   MagnifyingGlass,
   Palette,
   PaperPlaneTilt,
   PencilSimple,
+  Question,
   Plus,
   SealCheck,
   ShareNetwork,
@@ -74,6 +77,9 @@ const ICONS = {
   user: User,
   palette: Palette,
   undo: ArrowCounterClockwise,
+  help: Question,
+  web: Globe,
+  terms: FileText,
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -1,9 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icons';
 import { AppBar, Screen } from '@/components/layout';
 import { Text } from '@/components/text';
 import { useTheme } from '@/hooks/use-theme';
+import { PRIVACY_POLICY_URL } from '@/lib/privacy-policy';
+import { SUPPORT_EMAIL } from '@/lib/site';
 import { space } from '@/theme';
 
 const POINTS: { icon: IconName; title: string; body: string }[] = [
@@ -43,6 +46,14 @@ export function SettingsPrivacy() {
           </View>
         </View>
       ))}
+      <Button
+        label="Read the full privacy policy"
+        variant="outline"
+        onPress={() => Linking.openURL(PRIVACY_POLICY_URL).catch(() => {})}
+      />
+      <Text variant="caption" color="inkMuted" style={styles.contact}>
+        Questions about your data? Write to {SUPPORT_EMAIL}.
+      </Text>
     </Screen>
   );
 }
@@ -50,4 +61,5 @@ export function SettingsPrivacy() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', gap: space[4], paddingVertical: space[2] },
+  contact: { textAlign: 'center' },
 });

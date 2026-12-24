@@ -1,10 +1,12 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/chips';
 import { Icon } from '@/components/icons';
 import { Card, Group, Row, Screen, SectionLabel } from '@/components/layout';
+import { MadeBy } from '@/components/made-by';
+import { useSnackbar } from '@/components/snackbar';
 import { Text } from '@/components/text';
 import { useAuth } from '@/data/auth';
 import { useStore } from '@/data/store';
@@ -12,6 +14,7 @@ import { activeClientIds } from '@/domain/history';
 import { TONE_INFO } from '@/domain/templates';
 import { FREE_ACTIVE_CLIENT_LIMIT, type ThemePref } from '@/domain/types';
 import { useTheme } from '@/hooks/use-theme';
+import { SITE_HOST, SITE_PAGES, SUPPORT_EMAIL, supportMailto } from '@/lib/site';
 import { radius, space } from '@/theme';
 
 export function SettingsScreen() {
@@ -19,6 +22,7 @@ export function SettingsScreen() {
   const { session } = useAuth();
   const { settings } = store;
   const { c } = useTheme();
+  const snack = useSnackbar();
   const active = activeClientIds(store.payments).size;
   const time = `${settings.reminderHour}:${String(settings.reminderMinute).padStart(2, '0')}`;
 
@@ -106,11 +110,55 @@ export function SettingsScreen() {
         />
       </Group>
 
-      <Text variant="caption" color="inkSubtle" style={styles.version}>
-        Get Paid {Constants.expoConfig?.version ?? ''}
-      </Text>
+      <SectionLabel>Help and support</SectionLabel>
+      <Group>
+        <Row
+          icon={<Icon name="help" color={c.accent} />}
+          title="Help and questions"
+          onPress={() => openPage(SITE_PAGES.help)}
+        />
+        <Row
+          icon={<Icon name="email" color={c.accent} />}
+          title="Email support"
+          value={SUPPORT_EMAIL}
+          onPress={() =>
+            Linking.openURL(
+              supportMailto(`Get Paid ${Constants.expoConfig?.version ?? ''} · ${Platform.OS} ${Platform.Version}`),
+            ).catch(() => snack(`No email app found. Write to ${SUPPORT_EMAIL}`))
+          }
+        />
+        <Row
+          icon={<Icon name="web" color={c.accent} />}
+          title="Get Paid website"
+          value={SITE_HOST}
+          onPress={() => openPage(SITE_PAGES.home)}
+        />
+        <Row
+          icon={<Icon name="privacy" color={c.accent} />}
+          title="Privacy policy"
+          onPress={() => openPage(SITE_PAGES.privacy)}
+        />
+        <Row
+          icon={<Icon name="terms" color={c.accent} />}
+          title="Terms of use"
+          onPress={() => openPage(SITE_PAGES.terms)}
+        />
+        <Row
+          icon={<Icon name="delete" color={c.accent} />}
+          title="Delete my data"
+          value="How deleting your account works"
+          onPress={() => openPage(SITE_PAGES.deleteData)}
+        />
+      </Group>
+
+      <MadeBy />
     </Screen>
   );
+}
+
+/** Opens a page of the Get Paid website in the phone's browser. */
+function openPage(url: string) {
+  Linking.openURL(url).catch(() => {});
 }
 
 const styles = StyleSheet.create({
@@ -129,5 +177,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
   },
-  version: { textAlign: 'center', marginTop: space[4] },
 });
